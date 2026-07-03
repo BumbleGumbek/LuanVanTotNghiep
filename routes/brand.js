@@ -27,14 +27,13 @@ router.get('/', async function (req, res, next) {
 
         const brands = await Brand.find(query)
             .sort({
-                displayOrder: 1,
                 name: 1
             });
 
-        const plainBrands = brands.map(item => item.toObject());
+        const plainBrand = brands.map(item => item.toObject());
 
         res.render('admin/brand/index', {
-            brands: plainBrands,
+            plainBrand,
             keyword
         });
 
@@ -55,11 +54,23 @@ router.post('/create', async function (req, res, next) {
     try {
 
         const name = req.body.name.trim();
-        const code = (req.body.code || '').trim().toUpperCase();
         const description = (req.body.description || '').trim();
         const country = (req.body.country || '').trim();
-        const displayOrder = Number(req.body.displayOrder) || 0;
         const status = req.body.status === 'true';
+        const lastBrand = await Brand.findOne()
+            .sort({ code: -1 });
+
+        let nextNumber = 1;
+
+        if (lastBrand && lastBrand.code) {
+            const match = lastBrand.code.match(/\d+$/);
+
+            if (match) {
+                nextNumber = parseInt(match[0], 10) + 1;
+            }
+        }
+
+        const code = `BR${String(nextNumber).padStart(6, '0')}`;
 
         const existedName = await Brand.findOne({ name });
 
@@ -68,19 +79,11 @@ router.post('/create', async function (req, res, next) {
             return res.redirect('back');
         }
 
-        const existedCode = await Brand.findOne({ code });
-
-        if (existedCode) {
-            req.flash('error_message', 'Brand code already exists.');
-            return res.redirect('back');
-        }
-
         const newBrand = new Brand({
             name,
             code,
             description,
             country,
-            displayOrder,
             status
         });
 
@@ -140,8 +143,6 @@ router.post('/edit/:id', async function (req, res, next) {
         }
 
         const name = req.body.name.trim();
-        const code = req.body.code.trim().toUpperCase();
-
         const existedName = await Brand.findOne({
             name,
             _id: { $ne: brand._id }
@@ -152,21 +153,9 @@ router.post('/edit/:id', async function (req, res, next) {
             return res.redirect('back');
         }
 
-        const existedCode = await Brand.findOne({
-            code,
-            _id: { $ne: brand._id }
-        });
-
-        if (existedCode) {
-            req.flash('error_message', 'Brand code already exists.');
-            return res.redirect('back');
-        }
-
         brand.name = name;
-        brand.code = code;
-        brand.description = req.body.description.trim();
-        brand.country = req.body.country.trim();
-        brand.displayOrder = Number(req.body.displayOrder) || 0;
+        brand.description = (req.body.description || '').trim();
+        brand.country = (req.body.country || '').trim();
         brand.status = req.body.status === 'true';
 
         await brand.save();

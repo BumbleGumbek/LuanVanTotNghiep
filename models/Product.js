@@ -42,6 +42,32 @@ const ProductSchema = new Schema({
             ref: 'Category', // Tham chiếu đến collection category
             required: true
         },
+        brand: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Brand',
+            required: true
+        },
+        material: {
+            type: String,
+            trim: true,
+            default: '',
+            maxlength: 100
+        },
+        purchasePrice: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+        sku: {
+            type: String,
+            unique: true,
+            trim: true
+            // required: true
+        },
+        featured: {
+            type: Boolean,
+            default: false
+        },
         supplier: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'Supplier', // Khớp với tên model Supplier của bạn

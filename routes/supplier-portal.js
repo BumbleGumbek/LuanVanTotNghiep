@@ -61,33 +61,53 @@ router.get('/:id', async function(req, res, next) {
     }
 });
 
-router.post('/deliver/:id', async function(req, res, next) {
+router.post('/deliver/:id', async function (req, res, next) {
     try {
+
         if (!req.user || !req.user.supplierId) {
             return res.status(403).send('Access Denied');
         }
 
         const request = await ImportRequest.findById(req.params.id);
+
         if (!request) {
             req.flash('error_message', 'Import request not found.');
             return res.redirect('/supplier/import-request');
         }
 
-        // Check ownership
         if (request.supplier.toString() !== req.user.supplierId.toString()) {
             return res.status(403).send('Access Denied');
         }
 
-        // Restrict state transition
         if (request.status !== 'Pending') {
             req.flash('error_message', 'Only pending requests can be marked as delivered.');
             return res.redirect(`/supplier/import-request/${req.params.id}`);
         }
 
+        for (let i = 0; i < request.items.length; i++) {
+            const item = request.items[i];
+            const received = parseInt(req.body.items[i].quantityReceived, 10) || 0;
+            const note = req.body.items[i].supplierNote || '';
+            if (received < 0) {
+                req.flash(
+                    'error_message',
+                    'Số lượng giao không được nhỏ hơn 0.'
+                );
+                return res.redirect(`/supplier/import-request/${req.params.id}`);
+            }
+            if (received > item.quantityRequested) {
+                req.flash(
+                    'error_message',
+                    'Số lượng giao không được lớn hơn số lượng yêu cầu.'
+                );
+                return res.redirect(`/supplier/import-request/${req.params.id}`);
+            }
+            item.quantityReceived = received;
+            item.supplierNote = note;
+        }
         request.status = 'Delivered';
         await request.save();
-
-        req.flash('success_message', 'Request marked as delivered successfully.');
+        req.flash('success_message', 'Request updated successfully.');
         res.redirect(`/supplier/import-request/${req.params.id}`);
     } catch (err) {
         next(err);

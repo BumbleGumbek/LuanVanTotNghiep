@@ -1,0 +1,121 @@
+<div class="card shadow">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+                <h5 class="card-title mb-1">
+                    Lịch sử nhập kho
+                </h5>
+
+                <p class="card-text mb-0">
+                    Quản lý các lần nhập hàng.
+                </p>
+            </div>
+
+            <form action="/admin/stock-import" method="GET" class="w-25">
+                <input
+                        type="text"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Tìm mã nhập..."
+                        value="{{keyword}}">
+            </form>
+
+        </div>
+
+        {{#if plainImport.length}}
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Mã nhập</th>
+
+                    <th>Sản phẩm</th>
+
+                    <th>Nhà cung cấp</th>
+
+                    <th>Size</th>
+
+                    <th>SL</th>
+
+                    <th>Giá nhập</th>
+
+                    <th>Người nhập</th>
+
+                    <th>Ngày nhập</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                {{#each plainImport}}
+
+                    <tr
+                            onclick="window.location='/admin/stock-import/{{_id}}'"
+                            style="cursor:pointer;">
+
+                        <td>{{add @index 1}}</td>
+
+                        <td>
+                            {{importCode}}
+                        </td>
+
+                        <td>
+                            {{product.name}}
+                        </td>
+
+                        <td>
+                            {{supplier.name}}
+                        </td>
+
+                        <td>
+                            {{size}}
+                        </td>
+
+                        <td>
+                            {{quantity}}
+                        </td>
+
+                        <td>
+                            {{formatCurrency purchasePrice}} VND
+                        </td>
+
+                        <td>
+                            {{importedBy.firstName}}
+                            {{importedBy.lastName}}
+                        </td>
+
+                        <td>
+                            {{formatDate importDate}}
+                        </td>
+
+                    </tr>
+
+                {{/each}}
+
+                </tbody>
+
+            </table>
+
+        {{else}}
+
+            <div class="text-center py-5">
+
+                <h5>
+                    Chưa có lịch sử nhập kho
+                </h5>
+
+            </div>
+
+        {{/if}}
+
+    </div>
+</div>

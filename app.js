@@ -66,6 +66,9 @@ app.engine(
               if (!value) return "0";
               return Number(value)
                   .toLocaleString('en-US');
+          },
+          multiply: function (a, b) {
+              return Number(a) * Number(b);
           }
       }
     })

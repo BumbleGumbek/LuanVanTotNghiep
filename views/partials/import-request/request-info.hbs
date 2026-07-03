@@ -1,0 +1,51 @@
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <strong class="card-title"><i class="fe fe-info mr-2"></i>Thông tin chung</strong>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label font-weight-bold text-muted mb-0">Mã yêu cầu</label>
+            <p class="h5 font-weight-bold text-primary">{{request.requestCode}}</p>
+        </div>
+        
+        {{#if showSupplier}}
+        <div class="mb-3">
+            <label class="form-label font-weight-bold text-muted mb-0">Nhà cung cấp</label>
+            <p class="h6 font-weight-bold">{{request.supplier.name}}</p>
+        </div>
+        {{/if}}
+
+        {{#if showStatus}}
+        <div class="mb-3">
+            <label class="form-label font-weight-bold text-muted mb-0">Trạng thái</label>
+            <div>
+                {{> import-request/status-badge status=request.status}}
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if showCreator}}
+        {{#if request.createdBy}}
+        <div class="mb-3">
+            <label class="form-label font-weight-bold text-muted mb-0">Người tạo</label>
+            <p class="mb-0">{{request.createdBy.firstName}} {{request.createdBy.lastName}}</p>
+            <small class="text-muted">{{request.createdBy.email}}</small>
+        </div>
+        {{/if}}
+        {{/if}}
+
+        <div class="mb-3">
+            <label class="form-label font-weight-bold text-muted mb-0">Ngày tạo</label>
+            <p class="mb-0 text-dark">{{formatDate request.createdAt}}</p>
+        </div>
+
+        {{#if showNote}}
+        {{#if request.note}}
+            <div class="mb-0">
+                <label class="form-label font-weight-bold text-muted mb-0">Ghi chú</label>
+                <p class="mb-0 text-dark">{{request.note}}</p>
+            </div>
+        {{/if}}
+        {{/if}}
+    </div>
+</div>

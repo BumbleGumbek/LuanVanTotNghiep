@@ -47,15 +47,6 @@ const BrandSchema = new Schema({
         maxlength: 100
     },
 
-    /*
-     * Thứ tự hiển thị trong danh sách.
-     */
-    displayOrder: {
-        type: Number,
-        default: 0,
-        min: 0
-    },
-
     status: {
         type: Boolean,
         default: true

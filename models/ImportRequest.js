@@ -7,19 +7,51 @@ const ImportRequestItemSchema = new Schema({
         ref: 'Product',
         required: true
     },
+
     size: {
         type: String,
         required: true
     },
+
+    // Store Manager yêu cầu
     quantityRequested: {
         type: Number,
         required: true,
         min: 1
     },
+
+    // Warehouse nhập thực tế
     quantityReceived: {
         type: Number,
-        default: 0
+        default: 0,
+        min: 0
+    },
+
+    // Trạng thái của từng sản phẩm
+    status: {
+        type: String,
+        enum: [
+            'Pending',
+            'Accepted',
+            'Rejected',
+            'PartiallyDelivered',
+            'Completed'
+        ],
+        default: 'Pending'
+    },
+
+    // Supplier ghi chú
+    supplierNote: {
+        type: String,
+        default: ''
+    },
+
+    // Warehouse ghi chú
+    warehouseNote: {
+        type: String,
+        default: ''
     }
+
 }, { _id: false });
 
 const ImportRequestSchema = new Schema({

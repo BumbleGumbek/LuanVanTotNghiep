@@ -55,9 +55,13 @@
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fe fe-package"></i></span>
                                                 </div>
-                                                <input type="hidden"
-                                                       name="quantity"
-                                                       value="0">
+                                                <input
+                                                        type="number"
+                                                        name="quantities[]"
+                                                        class="form-control"
+                                                        min="0"
+                                                        value="0"
+                                                        required>
                                             </div>
                                         </div>
                                         <div class="col-2">
@@ -78,6 +82,15 @@
                             </div>
                             <div class="card-body">
                                 <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">Giá nhập (VND)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="purchasePrice" class="form-control" min="0" value="0">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">VND</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group mb-3">
                                     <label class="form-label font-weight-bold">Giá bán (VND) <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <input type="number" name="price" class="form-control" min="1" placeholder="0" required>
@@ -94,6 +107,41 @@
                                             <option value="{{_id}}">{{name}}</option>
                                         {{/each}}
                                     </select>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">Thương hiệu <span class="text-danger">*</span></label>
+                                    <select name="brand" class="form-control custom-select" required>
+                                        <option value="" disabled selected>-- Chọn thương hiệu --</option>
+                                        {{#each plainBrand}}
+                                            <option value="{{this._id}}">
+                                                {{this.name}}
+                                            </option>
+                                        {{/each}}
+                                    </select>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">
+                                        Chất liệu
+                                    </label>
+
+                                    <input
+                                            type="text"
+                                            name="material"
+                                            class="form-control"
+                                            list="materialList"
+                                            placeholder="Ví dụ: Sterling Silver">
+
+                                    <datalist id="materialList">
+                                        <option value="Sterling Silver">
+                                        <option value="Stainless Steel">
+                                        <option value="Gold Plated">
+                                        <option value="Rose Gold Plated">
+                                        <option value="Titanium">
+                                        <option value="Leather">
+                                        <option value="Alloy">
+                                        <option value="Resin">
+                                        <option value="Fabric">
+                                    </datalist>
                                 </div>
                                 <div class="form-group mb-0">
                                     <label class="form-label font-weight-bold">Nhà cung cấp <span class="text-danger">*</span></label>
@@ -131,16 +179,53 @@
 
                         <div class="card shadow mb-4">
                             <div class="card-header">
-                                <strong class="card-title"><i class="fe fe-eye mr-2"></i>Hiển thị</strong>
+                                <strong class="card-title">
+                                    <i class="fe fe-eye mr-2"></i>Hiển thị
+                                </strong>
                             </div>
+
                             <div class="card-body">
-                                <div class="form-group mb-0">
-                                    <label class="form-label font-weight-bold">Trạng thái sản phẩm</label>
-                                    <select name="status" class="form-control custom-select">
-                                        <option value="true">Hiển thị (Công khai)</option>
-                                        <option value="false">Ẩn (Bản nháp)</option>
+
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">
+                                        Sản phẩm nổi bật
+                                    </label>
+
+                                    <select
+                                            name="featured"
+                                            class="form-control custom-select">
+
+                                        <option value="false" selected>
+                                            Không
+                                        </option>
+
+                                        <option value="true">
+                                            Có
+                                        </option>
+
                                     </select>
                                 </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label font-weight-bold">
+                                        Trạng thái sản phẩm
+                                    </label>
+
+                                    <select
+                                            name="status"
+                                            class="form-control custom-select">
+
+                                        <option value="true">
+                                            Hiển thị (Công khai)
+                                        </option>
+
+                                        <option value="false">
+                                            Ẩn (Bản nháp)
+                                        </option>
+
+                                    </select>
+                                </div>
+
                             </div>
                         </div>
 

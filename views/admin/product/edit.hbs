@@ -105,6 +105,15 @@
                             </div>
                             <div class="card-body">
                                 <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">Giá nhập (VND)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="purchasePrice" class="form-control" min="0" value="{{product.purchasePrice}}">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">VND</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group mb-3">
                                     <label class="form-label font-weight-bold">Giá bán (VND) <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <input type="number" name="price" value="{{product.price}}" class="form-control" min="1" required>
@@ -123,13 +132,40 @@
                                         {{/each}}
                                     </select>
                                 </div>
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">Thương hiệu <span class="text-danger">*</span></label>
+                                    <select name="brand" class="form-control custom-select" required>
+                                        {{#each plainBrand}}
+                                            <option value="{{this._id}}" {{#if (eq this._id ../product.brand._id)}}selected{{/if}}>
+                                                {{this.name}}
+                                            </option>
+                                        {{/each}}
+                                    </select>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">Chất liệu</label>
+                                    <input type="text" name="material" class="form-control" list="materialList" value="{{product.material}}">
+                                    <datalist id="materialList">
+                                        <option value="Sterling Silver">
+                                        <option value="Stainless Steel">
+                                        <option value="Gold Plated">
+                                        <option value="Rose Gold Plated">
+                                        <option value="Titanium">
+                                        <option value="Leather">
+                                        <option value="Alloy">
+                                        <option value="Resin">
+                                        <option value="Fabric">
+                                    </datalist>
+                                </div>
                                 <div class="form-group mb-0">
                                     <label class="form-label font-weight-bold">Nhà cung cấp <span class="text-danger">*</span></label>
                                     <select name="supplier" class="form-control custom-select" required>
-                                        <option value="{{product.supplier._id}}" selected>{{product.supplier.name}}</option>
-
                                         {{#each plainSupplier}}
-                                            <option value="{{this._id}}">{{this.name}}</option>
+                                            <option
+                                                    value="{{this._id}}"
+                                                    {{#if (eq this._id ../product.supplier._id)}}selected{{/if}}>
+                                                {{this.name}}
+                                            </option>
                                         {{/each}}
                                     </select>
                                 </div>

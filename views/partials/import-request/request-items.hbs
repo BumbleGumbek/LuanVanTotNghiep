@@ -1,0 +1,68 @@
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <strong class="card-title"><i class="fe fe-package mr-2"></i>Mặt hàng yêu cầu</strong>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <form action="/supplier/import-request/deliver/{{request._id}}" method="POST">
+                <table class="table table-bordered mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Kích cỡ</th>
+                            <th class="text-right">Yêu cầu</th>
+                            <th>Thực giao</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each request.items}}
+                        <tr>
+                            <td>
+                                {{product.name}}
+                            </td>
+                            <td>
+                                {{size}}
+                            </td>
+                            <td class="text-right font-weight-bold">
+                                {{quantityRequested}}
+                            </td>
+                            <td style="width:150px;">
+                                <input type="number"
+                                       class="form-control"
+                                       min="0"
+                                       max="{{quantityRequested}}"
+                                       name="items[{{@index}}][quantityReceived]"
+                                       value="{{quantityRequested}}"
+                                       {{#unless (eq ../request.status "Pending")}}readonly{{/unless}}>
+                            </td>
+
+                            <td>
+                                <input type="text"
+                                       class="form-control"
+                                       name="items[{{@index}}][supplierNote]"
+                                       value="{{supplierNote}}"
+                                       placeholder="Ghi chú..."
+                                       {{#unless (eq ../request.status "Pending")}}readonly{{/unless}}>
+                            </td>
+                        </tr>
+                    {{/each}}
+                    </tbody>
+                </table>
+                {{#if (eq request.status "Pending")}}
+                    <div class="card-footer text-right">
+                        <button
+                                type="submit"
+                                class="btn btn-success"
+                                onclick="return confirm('Xác nhận giao hàng?')">
+
+                            <i class="fe fe-check-circle mr-1"></i>
+                            Xác nhận giao hàng
+                        </button>
+                    </div>
+                {{/if}}
+
+            </form>
+        </div>
+    </div>
+</div>

@@ -230,10 +230,32 @@ router.post('/create', hasRole('admin', 'store_manager'), async function(req, re
                 req.flash('error_message', 'Quantity must be at least 1.');
                 return res.redirect('/admin/import-request/create');
             }
+            const productInfo = await Product.findById(product);
+
+            if (!productInfo) {
+                req.flash('error_message', 'Product not found.');
+                return res.redirect('/admin/import-request/create');
+            }
+
             validItems.push({
                 product,
                 size,
-                quantityRequested: qty
+
+                // Store Manager yêu cầu
+                quantityRequested: qty,
+
+                // Warehouse sẽ nhập sau
+                quantityReceived: 0,
+
+                // Giá nhập hiện tại của sản phẩm
+                purchasePrice: productInfo.purchasePrice,
+
+                // Chờ Supplier phản hồi
+                status: 'Pending',
+
+                supplierNote: '',
+
+                warehouseNote: ''
             });
         }
 
@@ -299,6 +321,104 @@ router.delete('/:id', hasRole('admin', 'store_manager'), async function(req, res
 
         req.flash('success_message', 'Import request deleted successfully.');
         res.redirect('/admin/import-request');
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.get('/receive/:id', hasRole('admin', 'warehouse'), async function (req, res, next) {
+    try {
+
+        const request = await ImportRequest.findById(req.params.id)
+            .populate('supplier')
+            .populate('createdBy')
+            .populate('items.product');
+
+        if (!request) {
+            req.flash('error_message', 'Import request not found.');
+            return res.redirect('/admin/import-request');
+        }
+
+        if (request.status !== 'Delivered') {
+            req.flash('error_message', 'Only delivered requests can be received.');
+            return res.redirect(`/admin/import-request/${request._id}`);
+        }
+
+        res.render('admin/import-request/receive', {
+            title: 'Receive Goods',
+            request: request.toObject()
+        });
+
+    } catch (err) {
+        next(err);
+    }
+
+});
+
+router.post('/receive/:id', hasRole('admin', 'warehouse'), async function (req, res, next) {
+    try {
+        const request = await ImportRequest.findById(req.params.id);
+        if (!request) {
+            req.flash('error_message', 'Import request not found.');
+            return res.redirect('/admin/import-request');
+        }
+        if (request.status !== 'Delivered') {
+            req.flash('error_message', 'Only delivered requests can be received.');
+            return res.redirect(`/admin/import-request/${request._id}`);
+        }
+        const receivedItems = req.body.items;
+        for (let i = 0; i < request.items.length; i++) {
+            const item = request.items[i];
+            const receivedItem = receivedItems[i];
+            const product = await Product.findById(item.product);
+            if (!product) {
+                throw new Error(`Product not found: ${item.product}`);
+            }
+            const variant = product.variants.find(
+                v => v.size === item.size
+            );
+            const quantityReceived = Number(receivedItem.quantityReceived);
+
+            if (quantityReceived < 0) {
+                req.flash('error_message', 'Quantity received is invalid.');
+                return res.redirect('back');
+            }
+
+            if (variant) {
+                variant.quantity += quantityReceived;
+            } else {
+                product.variants.push({
+                    size: item.size,
+                    quantity: quantityReceived
+                });
+            }
+
+            // cập nhật giá nhập hiện tại
+            product.purchasePrice = purchasePrice;
+            await product.save();
+            const today = new Date();
+            const dateStr =
+                today.getFullYear().toString() +
+                String(today.getMonth() + 1).padStart(2, '0') +
+                String(today.getDate()).padStart(2, '0');
+            const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+            const stockImport = new StockImport({
+                importCode: `NH-${dateStr}-${randomSuffix}`,
+                product: product._id,
+                size: item.size,
+                quantity: quantityReceived,
+                supplier: request.supplier,
+                importRequest: request._id,
+                purchasePrice: purchasePrice,
+                note: `Imported from ${request.requestCode}`,
+                importedBy: req.user._id
+            });
+            await stockImport.save();
+        }
+        request.status = 'Completed';
+        await request.save();
+        req.flash('success_message', 'Stock imported successfully.');
+        res.redirect(`/admin/import-request/${request._id}`);
     } catch (err) {
         next(err);
     }

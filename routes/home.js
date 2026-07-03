@@ -250,12 +250,12 @@ router.post('/cancel-order/:id', async function(req, res, next) {
 
 router.get('/jewelry', async function(req, res, next) {
   try {
-    const categorySlug = req.query.cat;
+    const categoryFilter = req.query.cat;
     let filter = { 'variants.quantity': { $gt: 0 } };
-    if (categorySlug) {
+    if (categoryFilter) {
       const category = await Category.findOne({
         name: {
-          $regex: new RegExp(categorySlug, "i")
+          $regex: new RegExp(categoryFilter, "i")
         }
       });
       if (category) filter.category = category._id;
@@ -274,7 +274,7 @@ router.get('/jewelry', async function(req, res, next) {
         return pObj;
       }),
       activePage: 'jewelry',
-      categorySlug: categorySlug
+      categoryFilter: categoryFilter
     });
   } catch (err) {
     next(err);

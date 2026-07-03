@@ -10,53 +10,48 @@
             <th>Kích cỡ</th>
             <th>Số lượng yêu cầu</th>
             <th>Số lượng thực nhận</th>
+            <th>Giá nhập (VNĐ)</th>
         </tr>
         </thead>
 
         <tbody>
 
         {{#each request.items}}
-
             <tr>
-
                 <td>
                     {{this.product.name}}
                 </td>
-
                 <td>
                     {{this.size}}
                 </td>
-
                 <td>
                     {{this.quantityRequested}}
                 </td>
-
                 <td>
-
-                    <input
-                            type="number"
+                    <input type="number"
                             class="form-control"
                             min="0"
+                            step="1"
                             name="items[{{@index}}][quantityReceived]"
                             value="{{this.quantityRequested}}"
                             required>
-
                 </td>
-
+                <td>
+                    <input type="number"
+                            class="form-control"
+                            min="0"
+                            step="1"
+                            name="items[{{@index}}][purchasePrice]"
+                            value="{{this.product.purchasePrice}}"
+                            required>
+                </td>
             </tr>
-
         {{/each}}
 
         </tbody>
 
     </table>
-
-    <button
-            type="submit"
-            class="btn btn-success">
-
+    <button type="submit" class="btn btn-success">
         Xác nhận nhập kho
-
     </button>
-
 </form>
