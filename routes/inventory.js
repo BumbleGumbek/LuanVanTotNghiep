@@ -1,36 +1,12 @@
 var express = require('express');
 var router = express.Router();
-const multer = require('multer');
+const upload = require('../middlewares/upload');
 const Product = require('../models/Product');
 const StockImport = require('../models/StockImport');
 const Category = require('../models/Category');
+const Brand = require('../models/Brand');
 const Supplier = require('../models/Supplier');
 const { hasRole } = require('../middlewares/authorization');
-
-// Setup multer for uploading new product images
-const storage = multer.diskStorage({
-    destination: function(req, file, cb) {
-        cb(null, 'public/uploads');
-    },
-    filename: function(req, file, cb) {
-        cb(null, Date.now() + '-' + file.originalname);
-    }
-});
-
-const upload = multer({
-    storage: storage,
-    fileFilter: function(req, file, cb){
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-        if (allowedTypes.includes(file.mimetype)) {
-            cb(null, true);
-        } else {
-            cb(new Error('Only JPG, PNG and WEBP files are allowed.'));
-        }
-    },
-    limits: {
-        fileSize: 5 * 1024 * 1024
-    }
-});
 
 router.all('/*', function (req, res, next) {
     res.app.locals.layout = 'admin';
@@ -202,6 +178,12 @@ router.get('/overview', hasRole('admin', 'store_manager', 'warehouse'), async fu
 
 router.get('/import', hasRole('admin', 'warehouse'), async function(req, res, next) {
     try {
+        req.flash(
+            "error_message",
+            "Manual stock import has been disabled. Please import stock from Purchase Orders."
+        );
+
+        return res.redirect("/admin/purchase-order");
         const products = await Product.find({}).populate('category').populate('supplier');
         const categories = await Category.find({});
         const suppliers = await Supplier.find({ status: true });
@@ -224,6 +206,12 @@ router.get('/import', hasRole('admin', 'warehouse'), async function(req, res, ne
 
 router.post('/import', hasRole('admin', 'warehouse'), upload.single('image'), async function(req, res, next) {
     try {
+        req.flash(
+            "error_message",
+            "Manual stock import has been disabled. Please import stock from Purchase Orders."
+        );
+
+        return res.redirect("/admin/purchase-order");
         const {
             productSelect,
             productId,
@@ -245,7 +233,7 @@ router.post('/import', hasRole('admin', 'warehouse'), upload.single('image'), as
 
         if (productSelect === 'new') {
             // Case C: Create a new product
-            const { name, description, price, category, supplier, imageUrl, status, lowStockThreshold } = req.body;
+            const { name, description, salePrice, category, supplier, imageUrl, status, lowStockThreshold } = req.body;
             
             finalSize = (newSizeName || '').trim();
             if (!finalSize) {
@@ -253,12 +241,12 @@ router.post('/import', hasRole('admin', 'warehouse'), upload.single('image'), as
                 return res.redirect('/admin/inventory/import');
             }
 
-            const imagePath = req.file ? '/uploads/' + req.file.filename : (imageUrl || '/uploads/default.jpg');
+            const imagePath = req.file ? req.file.path : (imageUrl || '/uploads/default.jpg');
             
             targetProduct = new Product({
                 name,
                 description,
-                price: parseFloat(price) || 0,
+                salePrice: parseFloat(salePrice) || 0,
                 category,
                 supplier,
                 image: imagePath,
@@ -309,8 +297,8 @@ router.post('/import', hasRole('admin', 'warehouse'), upload.single('image'), as
         const dateStr = today.getFullYear().toString() +
                         (today.getMonth() + 1).toString().padStart(2, '0') +
                         today.getDate().toString().padStart(2, '0');
-        const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-        const generatedCode = `NH-${dateStr}-${randomSuffix}`;
+        const generatedCode =
+            `PN-${dateStr}-${String(totalImports + 1).padStart(4,"0")}`;
 
         // Create StockImport document
         const stockImport = new StockImport({
@@ -333,9 +321,132 @@ router.post('/import', hasRole('admin', 'warehouse'), upload.single('image'), as
     }
 });
 
-router.get('/report', hasRole('admin', 'store_manager'), function(req, res, next) {
-    res.render('admin/inventory/report', { title: 'Inventory Report' });
+
+router.get('/report', hasRole('admin', 'store_manager', 'warehouse'), async function(req, res, next) {
+    try {
+        const { startDate, endDate, category, brand, stockStatus } = req.query;
+
+        // Fetch categories and brands for filter dropdowns
+        const categories = await Category.find({ status: true }).sort({ name: 1 }).lean();
+        const brands = await Brand.find({ status: true }).sort({ name: 1 }).lean();
+
+        // Filter products
+        let matchCondition = {};
+        if (category) matchCondition.category = category;
+        if (brand) matchCondition.brand = brand;
+        
+        if (startDate && endDate) {
+            matchCondition.createdAt = {
+                $gte: new Date(startDate + 'T00:00:00.000Z'),
+                $lte: new Date(endDate + 'T23:59:59.999Z')
+            };
+        } else if (startDate) {
+            matchCondition.createdAt = { $gte: new Date(startDate + 'T00:00:00.000Z') };
+        } else if (endDate) {
+            matchCondition.createdAt = { $lte: new Date(endDate + 'T23:59:59.999Z') };
+        }
+
+        const stockImports = await StockImport.find().sort({ importDate: -1 }).lean();
+        const latestPriceMap = {};
+        stockImports.forEach(imp => {
+            const pId = imp.product.toString();
+            if (!latestPriceMap[pId] && imp.purchasePrice) {
+                latestPriceMap[pId] = imp.purchasePrice;
+            }
+        });
+
+        const products = await Product.find(matchCondition).populate('category').populate('brand').lean();
+
+        let reportData = [];
+        let totalProducts = products.length;
+        let totalStockQty = 0;
+        let totalInventoryValue = 0;
+        let lowStockProductsCount = 0;
+
+        const categoryStatsMap = {};
+
+        products.forEach(p => {
+            const importPrice = p.purchasePrice || latestPriceMap[p._id.toString()] || 0;
+            const retailPrice = p.salePrice || 0;
+            
+            p.variants.forEach(v => {
+                let status = 'Còn hàng';
+                let badge = 'success';
+                
+                if (v.quantity === 0) {
+                    status = 'Hết hàng';
+                    badge = 'danger';
+                } else if (v.quantity <= (p.lowStockThreshold || 5)) {
+                    status = 'Sắp hết';
+                    badge = 'warning';
+                }
+
+                let keep = true;
+                if (stockStatus === 'in_stock' && status !== 'Còn hàng') keep = false;
+                if (stockStatus === 'low_stock' && status !== 'Sắp hết') keep = false;
+                if (stockStatus === 'out_of_stock' && status !== 'Hết hàng') keep = false;
+
+                if (keep) {
+                    const rowQty = v.quantity || 0;
+                    const inventoryValue = rowQty * importPrice;
+                    
+                    const catName = p.category ? p.category.name : 'Khác';
+
+                    reportData.push({
+                        sku: p.sku || 'N/A',
+                        image: p.image || '/uploads/default.jpg',
+                        name: p.name,
+                        categoryName: catName,
+                        brandName: p.brand ? p.brand.name : 'Khác',
+                        size: v.size,
+                        stockQty: rowQty,
+                        importPrice: importPrice > 0 ? importPrice : 'N/A',
+                        retailPrice: retailPrice,
+                        inventoryValue: importPrice > 0 ? inventoryValue : 0,
+                        status: status,
+                        badge: badge
+                    });
+
+                    totalStockQty += rowQty;
+                    totalInventoryValue += (importPrice > 0 ? inventoryValue : 0);
+                    if (status === 'Sắp hết') lowStockProductsCount++;
+                    
+                    if (!categoryStatsMap[catName]) categoryStatsMap[catName] = 0;
+                    categoryStatsMap[catName] += rowQty;
+                }
+            });
+        });
+
+        const catLabels = Object.keys(categoryStatsMap);
+        const catData = Object.values(categoryStatsMap);
+        
+        const sortedData = [...reportData].sort((a, b) => b.stockQty - a.stockQty).slice(0, 10);
+        const top10Labels = sortedData.map(item => item.name + ' (Size ' + item.size + ')');
+        const top10Data = sortedData.map(item => item.stockQty);
+
+        res.render('admin/inventory/report', {
+            title: 'Báo cáo tồn kho',
+            startDate,
+            endDate,
+            category,
+            brand,
+            stockStatus,
+            categories,
+            brands,
+            reportData,
+            totalProducts,
+            totalStockQty,
+            totalInventoryValue,
+            lowStockProductsCount,
+            catChartJSON: JSON.stringify({ labels: catLabels, data: catData }),
+            top10ChartJSON: JSON.stringify({ labels: top10Labels, data: top10Data })
+        });
+
+    } catch (err) {
+        next(err);
+    }
 });
+
 
 router.get('/low-stock', hasRole('admin', 'store_manager', 'warehouse'), async function(req, res, next) {
     try {

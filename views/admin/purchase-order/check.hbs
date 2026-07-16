@@ -1,0 +1,184 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/purchase-order">Đơn đặt hàng mua (PO)</a></li>
+        <li class="breadcrumb-item"><a href="/admin/purchase-order/{{purchaseOrder._id}}">{{purchaseOrder.purchaseOrderCode}}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Kiểm đếm hàng nhận</li>
+    </ol>
+</nav>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Thông tin PO - {{purchaseOrder.purchaseOrderCode}}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3 pb-3 border-bottom text-muted" style="font-size: 14px;">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Supplier:</strong> {{purchaseOrder.supplier.name}}</p>
+                <p class="mb-0"><strong>Mã PO:</strong> {{purchaseOrder.purchaseOrderCode}}</p>
+            </div>
+            <div class="col-md-6 text-right">
+                <p class="mb-0"><strong>Ngày giao:</strong> {{formatDate purchaseOrder.createdAt}}</p>
+            </div>
+        </div>
+
+        <form action="/admin/purchase-order/{{purchaseOrder._id}}/check" method="POST">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <h6 class="font-weight-bold text-primary m-0">Số lượng thực nhận</h6>
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="master-checkbox" checked onchange="toggleAll(this)">
+                    <label class="custom-control-label font-weight-bold text-success" style="cursor: pointer;" for="master-checkbox">
+                        Nhận toàn bộ
+                    </label>
+                </div>
+            </div>
+            
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="bg-light">
+                    <tr>
+                        <th width="5%">STT</th>
+                        <th>Tên sản phẩm</th>
+                        <th width="10%">SL đặt</th>
+                        <th width="15%">SL thực nhận</th>
+                        <th width="10%" class="text-center">Nhận đủ</th>
+                        <th width="25%">Ghi chú dòng</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {{#each purchaseOrder.items}}
+                        <tr class="po-item-row">
+                            <td class="align-middle">{{add @index 1}}</td>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center">
+                                    {{#if images.length}}
+                                        <img src="{{images.[0]}}" alt="{{productName}}" class="rounded shadow-sm mr-3 border" style="width: 70px; height: 70px; object-fit: cover;">
+                                    {{else}}
+                                        <div class="rounded shadow-sm mr-3 border d-flex align-items-center justify-content-center bg-light text-muted" style="width: 70px; height: 70px;">
+                                            <i class="fe fe-image" style="font-size: 24px;"></i>
+                                        </div>
+                                    {{/if}}
+                                    <div>
+                                        <div class="font-weight-bold text-dark mb-1" style="font-size: 14px;">{{productName}}</div>
+                                        <div class="text-muted" style="font-size: 12px; line-height: 1.4;">
+                                            <span class="mr-2"><i class="fa fa-tag mr-1"></i>{{#if brand.name}}{{brand.name}}{{else}}{{#if brand}}{{brand}}{{else}}-{{/if}}{{/if}}</span>
+                                            <span class="mr-2"><i class="fa fa-folder-open mr-1"></i>{{#if category.name}}{{category.name}}{{else}}{{#if category}}{{category}}{{else}}-{{/if}}{{/if}}</span>
+                                            <span class="mr-2"><i class="fa fa-cube mr-1"></i>{{#if material}}{{material}}{{else}}-{{/if}}</span>
+                                            <span class="mr-2"><i class="fa fa-ruler mr-1"></i><strong>Size: {{size}}</strong></span>
+                                            {{#if filters.length}}
+                                                <div class="mt-1">
+                                                    {{#each filters}}
+                                                        <span class="badge badge-light border text-muted mr-1">{{this}}</span>
+                                                    {{/each}}
+                                                </div>
+                                            {{/if}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="align-middle font-weight-bold text-muted ordered-qty">
+                                {{quantityOrdered}}
+                            </td>
+                            <td class="align-middle">
+                                <input type="number" name="items[{{@index}}][quantityReceived]" 
+                                       class="form-control form-control-sm qty-input text-right font-weight-bold text-success" 
+                                       data-ordered="{{quantityOrdered}}"
+                                       required min="0" max="{{quantityOrdered}}"
+                                       value="{{#if quantityReceived}}{{quantityReceived}}{{else}}{{quantityOrdered}}{{/if}}"
+                                       oninput="validateQty(this)" style="width: 80px;">
+                                <div class="mt-1">
+                                    <span class="badge badge-danger px-2 py-1 shortage-warning" style="display: none;">
+                                        <i class="fa fa-exclamation-triangle mr-1"></i> Thiếu
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="align-middle text-center">
+                                <input type="checkbox" class="row-checkbox" checked onchange="toggleRow(this, {{quantityOrdered}})" style="width: 18px; height: 18px; cursor: pointer;">
+                            </td>
+                            <td class="align-middle">
+                                <input type="text" name="items[{{@index}}][warehouseNote]" 
+                                       class="form-control form-control-sm" placeholder="Ghi chú nếu thiếu/thừa/hỏng..."
+                                       value="{{warehouseNote}}">
+                            </td>
+                        </tr>
+                    {{/each}}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card shadow mb-4 border-left-success">
+                <div class="card-body">
+                    <div class="form-group mb-3">
+                        <label for="warehouseNote" class="font-weight-bold text-dark">Ghi chú chung gửi Store Manager:</label>
+                        <textarea name="warehouseNote" id="warehouseNote" class="form-control" rows="3"
+                                  placeholder="Nhập ghi chú chung của kho về đợt nhập hàng này (ví dụ: giao thiếu hàng, trầy xước, hư hỏng...)...">{{purchaseOrder.warehouseNote}}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mb-4">
+                <a href="/admin/purchase-order/{{purchaseOrder._id}}" class="btn btn-secondary mr-2">
+                    <i class="fa fa-arrow-left mr-1"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-success font-weight-bold px-4" onclick="return confirm('Bạn có chắc chắn muốn xác nhận nhập kho đơn đặt hàng này?')">
+                    <i class="fa fa-truck mr-1"></i> Xác nhận nhập kho
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function validateQty(input) {
+    const ordered = parseInt(input.getAttribute('data-ordered')) || 0;
+    const received = parseInt(input.value) || 0;
+    const row = input.closest('.po-item-row');
+    const warningBadge = row.querySelector('.shortage-warning');
+    const checkbox = row.querySelector('.row-checkbox');
+    
+    if (received < ordered) {
+        row.classList.add('table-warning');
+        row.style.backgroundColor = '#fff3cd'; 
+        warningBadge.style.display = 'inline-block';
+        if (checkbox) checkbox.checked = false;
+    } else {
+        row.classList.remove('table-warning');
+        row.style.backgroundColor = '';
+        warningBadge.style.display = 'none';
+        if (checkbox) checkbox.checked = true;
+    }
+}
+
+function toggleRow(checkbox, orderedQty) {
+    const row = checkbox.closest('.po-item-row');
+    const input = row.querySelector('.qty-input');
+    if (checkbox.checked) {
+        input.value = orderedQty;
+    } else {
+        input.value = 0;
+    }
+    validateQty(input);
+}
+
+function toggleAll(masterCheckbox) {
+    const rows = document.querySelectorAll('.po-item-row');
+    rows.forEach(row => {
+        const checkbox = row.querySelector('.row-checkbox');
+        const input = row.querySelector('.qty-input');
+        if (checkbox && input) {
+            checkbox.checked = masterCheckbox.checked;
+            const orderedQty = parseInt(input.getAttribute('data-ordered')) || 0;
+            if (masterCheckbox.checked) {
+                input.value = orderedQty;
+            } else {
+                input.value = 0;
+            }
+            validateQty(input);
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll('.qty-input').forEach(input => validateQty(input));
+});
+</script>

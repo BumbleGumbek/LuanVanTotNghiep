@@ -1,0 +1,139 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation/{{rfq._id}}/quotations">Danh sách báo giá</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chi tiết báo giá {{quotation.quotationCode}}</li>
+    </ol>
+</nav>
+
+<!-- Thông tin nhà cung cấp & báo giá -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Chi tiết báo giá {{quotation.quotationCode}}</h5>
+        <div>
+            {{#if (eq rfq.status "Published")}}
+                <form action="/admin/request-for-quotation/{{rfq._id}}/select/{{quotation._id}}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="fa fa-check mr-1"></i> Chọn báo giá
+                    </button>
+                </form>
+            {{/if}}
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3 pb-3 border-bottom">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Nhà cung cấp:</strong> {{quotation.supplier.name}}</p>
+                <p class="mb-1"><strong>Mã báo giá:</strong> {{quotation.quotationCode}}</p>
+                <p class="mb-0"><strong>Người nộp báo giá:</strong> {{quotation.submittedBy.firstName}} {{quotation.submittedBy.lastName}}</p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Ngày gửi báo giá:</strong> {{formatDate quotation.createdAt}}</p>
+                <p class="mb-0"><strong>Trạng thái báo giá:</strong> 
+                    <span class="badge badge-{{#if (eq quotation.status "Submitted")}}info{{else}}{{#if (eq quotation.status "Selected")}}success{{else}}{{#if (eq quotation.status "Draft")}}secondary{{else}}danger{{/if}}{{/if}}{{/if}}">
+                        {{translateStatus quotation.status}}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <div class="form-group mb-0">
+            <label class="font-weight-bold">Ghi chú từ nhà cung cấp:</label>
+            <p class="text-muted bg-light p-3 rounded">{{#if quotation.notes}}{{quotation.notes}}{{else}}Không có ghi chú nào.{{/if}}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Danh sách sản phẩm báo giá -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Danh sách sản phẩm được đề xuất báo giá</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle" width="100%" cellspacing="0" style="font-size: 13px;">
+                <thead class="bg-light">
+                    <tr>
+                        <th width="3%" class="text-center">STT</th>
+                        <th width="8%">Ảnh</th>
+                        <th width="14%">Tên sản phẩm đề xuất</th>
+                        <th width="7%" class="text-center">Số lượng</th>
+                        <th width="15%">Thông tin</th>
+                        <th width="25%">Mô tả</th>
+                        <th width="8%" class="text-right">Giá đề xuất</th>
+                        <th width="7%" class="text-center">Cung cấp</th>
+                        <th width="10%">Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each quotation.items}}
+                        <tr>
+                            <td class="text-center">{{add @index 1}}</td>
+                            <td class="text-center">
+                                {{#if proposedImages.length}}
+                                    <img src="{{proposedImages.[0]}}"
+                                         style="width:60px;height:60px;object-fit:cover;border-radius:6px;">
+                                {{else}}
+                                    <span class="text-muted">-</span>
+                                {{/if}}
+                            </td>
+                            <td class="font-weight-bold text-dark">{{proposedProductName}}</td>
+                            <td class="text-center font-weight-bold">{{quantityRequested}}</td>
+                            <td>
+                                <div style="font-size: 12px; line-height: 1.6;">
+                                    <div><strong>Brand:</strong> {{brand.name}}</div>
+                                    <div><strong>Category:</strong> {{category.name}}</div>
+                                    <div><strong>Material:</strong> {{material}}</div>
+                                    <div><strong>Size:</strong> {{size}}</div>
+                                    {{#if filters.length}}
+                                    <div><strong>Filters:</strong>
+                                        <ul class="pl-3 mb-0" style="list-style-type: disc;">
+                                            {{#each filters}}
+                                                <li>{{this}}</li>
+                                            {{/each}}
+                                        </ul>
+                                    </div>
+                                    {{/if}}
+                                </div>
+                            </td>
+                            <td>
+                                {{#if shortDescription}}
+                                <div class="font-weight-bold text-dark mb-1">{{shortDescription}}</div>
+                                {{/if}}
+                                <div class="text-muted" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; font-size: 12px;">
+                                    {{description}}
+                                </div>
+                            </td>
+                            <td class="text-right text-danger font-weight-bold">{{formatCurrency proposedPurchasePrice}}</td>
+                            <td class="text-center">
+                                {{#if canSupply}}
+                                    <span class="badge badge-success">
+                                        <i class="fa fa-check mr-1"></i>Có
+                                    </span>
+                                {{else}}
+                                    <span class="badge badge-danger">
+                                        <i class="fa fa-times mr-1"></i>Không
+                                    </span>
+                                {{/if}}
+                            </td>
+                            <td>{{note}}</td>
+                        </tr>
+                    {{/each}}
+                    {{#unless quotation.items}}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">Báo giá này không chứa sản phẩm nào.</td>
+                        </tr>
+                    {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Nút quay lại -->
+<div class="d-flex mb-5">
+    <a href="/admin/request-for-quotation/{{rfq._id}}/quotations" class="btn btn-secondary">
+        <i class="fa fa-arrow-left mr-1"></i> Quay lại
+    </a>
+</div>

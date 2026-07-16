@@ -1,0 +1,114 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        {{#if isSupplier}}
+            <li class="breadcrumb-item"><a href="/admin/dashboard">Trang chủ</a></li>
+        {{else}}
+            <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        {{/if}}
+        <li class="breadcrumb-item active" aria-current="page">{{#if isWarehouse}}Danh sách chờ nhập kho{{else}}Danh sách đơn đặt hàng (PO){{/if}}</li>
+    </ol>
+</nav>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+            <div>
+                <h5 class="card-title mb-1">
+                    {{#if isWarehouse}}Danh sách chờ nhập kho{{else}}Danh sách PO{{/if}}
+                </h5>
+                <p class="card-text mb-0 text-muted">
+                    {{#if isWarehouse}}Kiểm tra và nhập kho các đơn hàng đã được giao từ nhà cung cấp.{{else}}Quản lý danh sách các đơn đặt hàng gửi đến nhà cung cấp.{{/if}}
+                </p>
+            </div>
+            
+            <div class="flex-grow-1 d-flex justify-content-center">
+                <form class="form-inline searchform text-muted" action="{{baseUrl}}" method="GET">
+                    <input
+                            class="form-control mr-sm-2 bg-transparent border-0 pl-4 text-muted"
+                            type="search"
+                            name="keyword"
+                            value="{{keyword}}"
+                            placeholder="Tìm kiếm..."
+                            aria-label="Search"
+                            style="width: 300px;">
+                    {{#if selectedStatus}}
+                        <input type="hidden" name="status" value="{{selectedStatus}}">
+                    {{/if}}
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <form action="{{baseUrl}}" method="GET" class="d-inline-block">
+                    {{#if keyword}}
+                        <input type="hidden" name="keyword" value="{{keyword}}">
+                    {{/if}}
+                    <select name="status" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="PendingConfirmation" {{#if (eq selectedStatus 'PendingConfirmation')}}selected{{/if}}>Chờ xác nhận</option>
+                        <option value="Confirmed" {{#if (eq selectedStatus 'Confirmed')}}selected{{/if}}>Đã xác nhận</option>
+                        <option value="Delivered" {{#if (eq selectedStatus 'Delivered')}}selected{{/if}}>Đã giao hàng</option>
+                        <option value="Imported" {{#if (eq selectedStatus 'Imported')}}selected{{/if}}>Đã nhập kho</option>
+                        <option value="Completed" {{#if (eq selectedStatus 'Completed')}}selected{{/if}}>Đã hoàn thành</option>
+                        <option value="Cancelled" {{#if (eq selectedStatus 'Cancelled')}}selected{{/if}}>Đã hủy</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th width="5%">STT</th>
+                    <th>Mã PO</th>
+                    <th>Supplier</th>
+                    <th>Ngày tạo</th>
+                    <th>Trạng thái</th>
+                    <th>Người tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                {{#each plainOrders}}
+                    <tr>
+                        <td>{{add @index 1}}</td>
+                        <td>
+                            <span class="font-weight-bold text-primary">
+                                {{purchaseOrderCode}}
+                            </span>
+                        </td>
+                        <td>{{supplier.name}}</td>
+                        <td>{{formatDate createdAt}}</td>
+                        <td>
+                            {{#if (eq status 'Delivered')}}
+                                {{#if ../isWarehouse}}
+                                    <span class="badge badge-warning">Chờ nhập kho</span>
+                                {{else}}
+                                    <span class="badge badge-primary">Đã giao hàng</span>
+                                {{/if}}
+                            {{else}}
+                                <span class="badge badge-{{#if (eq status 'PendingConfirmation')}}warning{{else}}{{#if (eq status 'Confirmed')}}info{{else}}{{#if (eq status 'Imported')}}success{{else}}{{#if (eq status 'Completed')}}success{{else}}{{#if (eq status 'Cancelled')}}danger{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}">
+                                    {{translateStatus status ../user.role}}
+                                </span>
+                            {{/if}}
+                        </td>
+                        <td>{{createdBy.firstName}} {{createdBy.lastName}}</td>
+                        <td>
+                            <a href="{{../baseUrl}}/{{_id}}" class="btn btn-sm btn-outline-info">
+                                <i class="fa fa-eye"></i> Xem
+                            </a>
+                        </td>
+                    </tr>
+                {{/each}}
+                {{#unless plainOrders}}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Không tìm thấy đơn đặt hàng nào.
+                        </td>
+                    </tr>
+                {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

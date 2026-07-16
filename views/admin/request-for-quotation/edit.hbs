@@ -1,0 +1,69 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation/{{rfq._id}}">{{rfq.requestCode}}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa yêu cầu báo giá</li>
+    </ol>
+</nav>
+
+<form id="rfq-edit-form" action="/admin/request-for-quotation/edit/{{rfq._id}}" method="POST">
+    <!-- Card Thông tin chung RFQ -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h5 class="m-0 font-weight-bold text-primary">Chỉnh sửa yêu cầu báo giá (RFQ)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="requestCode" class="font-weight-bold">Mã RFQ:</label>
+                        <input type="text" id="requestCode" class="form-control" readonly value="{{rfq.requestCode}}">
+                    </div>
+                    <div class="form-group">
+                        <label for="title" class="font-weight-bold">Tiêu đề RFQ <span class="text-danger">*</span>:</label>
+                        <input type="text" id="title" name="title" class="form-control" required value="{{rfq.title}}"
+                               placeholder="Nhập tiêu đề yêu cầu báo giá...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="deadline" class="font-weight-bold">Hạn báo giá (Deadline) <span class="text-danger">*</span>:</label>
+                        <input type="datetime-local" id="deadline" name="deadline" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="note" class="font-weight-bold">Ghi chú:</label>
+                        <textarea id="note" name="note" class="form-control" rows="3" 
+                                  placeholder="Nhập ghi chú hoặc hướng dẫn cho nhà cung cấp...">{{rfq.note}}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút điều hướng cuối trang -->
+    <div class="d-flex justify-content-between mb-5">
+        <a href="/admin/request-for-quotation/{{rfq._id}}" class="btn btn-secondary">
+            <i class="fa fa-arrow-left mr-1"></i> Quay lại
+        </a>
+        <div>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-info mr-2">
+                <i class="fa fa-save mr-1"></i> Lưu nháp
+            </button>
+            <button type="submit" name="action" value="publish" class="btn btn-success">
+                <i class="fa fa-paper-plane mr-1"></i> Phát hành
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Định dạng thời gian cho input datetime-local tương thích múi giờ địa phương
+    const dbDate = "{{rfq.deadline}}";
+    if (dbDate) {
+        const dateObj = new Date(dbDate);
+        const tzoffset = dateObj.getTimezoneOffset() * 60000;
+        const localISOTime = (new Date(dateObj - tzoffset)).toISOString().slice(0, 16);
+        document.getElementById('deadline').value = localISOTime;
+    }
+</script>

@@ -1,0 +1,83 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin/dashboard">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Danh sách RFQ</li>
+    </ol>
+</nav>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="card-title mb-1">
+                    Danh sách RFQ
+                </h5>
+                <p class="card-text mb-0 text-muted">
+                    Các yêu cầu báo giá từ cửa hàng và lịch sử báo giá của tôi.
+                </p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th width="5%">STT</th>
+                    <th width="15%">Mã</th>
+                    <th>Tiêu đề</th>
+                    <th width="20%">Hạn báo giá (Deadline)</th>
+                    <th width="20%">Trạng thái báo giá</th>
+                    <th width="10%" class="text-center">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                {{#each rfqs}}
+                    <tr>
+                        <td>{{add @index 1}}</td>
+                        <td>
+                            <span class="font-weight-bold text-primary">
+                                {{requestCode}}
+                            </span>
+                        </td>
+                        <td>{{title}}</td>
+                        <td>
+                            {{#if (eq status "Published")}}
+                                <span class="text-danger font-weight-bold">{{formatDate deadline}}</span>
+                            {{else}}
+                                <span class="text-muted">{{formatDate deadline}}</span>
+                            {{/if}}
+                        </td>
+                        <td>
+                            {{#if hasQuoted}}
+                                <span class="badge badge-{{#if (eq quotationStatus 'Selected')}}success{{else}}{{#if (eq quotationStatus 'Rejected')}}danger{{else}}{{#if (eq quotationStatus 'Draft')}}secondary{{else}}info{{/if}}{{/if}}{{/if}}">
+                                    {{#if (eq quotationStatus 'Selected')}}Đã chọn{{else}}{{#if (eq quotationStatus 'Rejected')}}Từ chối{{else}}{{#if (eq quotationStatus 'Draft')}}Bản nháp{{else}}Đã gửi{{/if}}{{/if}}{{/if}}
+                                </span>
+                                {{#if poStatus}}
+                                    <span class="badge badge-pill badge-{{#if (eq poStatus 'PendingConfirmation')}}warning{{else}}{{#if (eq poStatus 'Confirmed')}}info{{else}}{{#if (eq poStatus 'Delivered')}}primary{{else}}{{#if (eq poStatus 'Imported')}}success{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}} ml-1">
+                                        PO: {{translateStatus poStatus}}
+                                    </span>
+                                {{/if}}
+                            {{else}}
+                                <span class="badge badge-warning">Đang chờ phản hồi</span>
+                            {{/if}}
+                        </td>
+                        <td class="text-center">
+                            <a href="/supplier/request-for-quotation/{{_id}}" class="btn btn-sm btn-outline-info">
+                                <i class="fa fa-eye mr-1"></i> Xem
+                            </a>
+                        </td>
+                    </tr>
+                {{/each}}
+                {{#unless rfqs}}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fa fa-info-circle fa-2x mb-2 d-block"></i>
+                            Hiện không có yêu cầu báo giá nào mới.
+                        </td>
+                    </tr>
+                {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

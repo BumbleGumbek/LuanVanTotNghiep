@@ -1,0 +1,489 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        {{#if isSupplier}}
+            <li class="breadcrumb-item"><a href="/admin/dashboard">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/supplier/purchase-order">Đơn đặt hàng (PO)</a></li>
+        {{else}}
+            <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/purchase-order">{{#if isWarehouse}}Chờ nhập kho{{else}}Đơn đặt hàng mua (PO){{/if}}</a></li>
+        {{/if}}
+        <li class="breadcrumb-item active" aria-current="page">{{#if isWarehouse}}Kiểm hàng{{else}}Chi tiết đơn hàng{{/if}}</li>
+    </ol>
+</nav>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+
+            <a href="{{backUrl}}" class="btn btn-outline-secondary mr-3">
+                <i class="fa fa-arrow-left mr-2"></i>
+                Quay lại
+            </a>
+
+            <div>
+                <h4 class="m-0 font-weight-bold text-primary">
+                    {{#if isWarehouse}}
+                        <i class="fa fa-file-text-o mr-2"></i>Chi tiết phiếu nhập kho
+                    {{else}}
+                        <i class="fa fa-shopping-cart mr-2"></i>Chi tiết đơn đặt hàng
+                    {{/if}}
+                </h4>
+            </div>
+
+        </div>
+        <div class="d-flex align-items-center flex-wrap justify-content-end">
+            {{#unless isSupplier}}
+                <a
+                        href="/admin/purchase-order/{{order._id}}/print"
+                        target="_blank"
+                        class="btn btn-outline-primary btn-sm mr-2">
+
+                    <i class="fa fa-print mr-1"></i>
+                    In Purchase Order
+
+                </a>
+            {{/unless}}
+            <!-- Actions based on role and status -->
+            {{#if (eq order.status 'PendingConfirmation')}}
+                {{#if isSupplier}}
+                    <form action="{{backUrl}}/{{order._id}}/accept" method="POST" class="d-inline mr-2">
+                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xác nhận chấp nhận đơn đặt hàng này?')">
+                            <i class="fa fa-check mr-1"></i> Xác nhận PO
+                        </button>
+                    </form>
+                    <form action="{{backUrl}}/{{order._id}}/reject" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn từ chối đơn đặt hàng này?')">
+                            <i class="fa fa-times mr-1"></i> Từ chối PO
+                        </button>
+                    </form>
+                {{else}}
+                    <span class="badge badge-warning py-2 px-3 font-weight-bold" style="font-size: 13px;">
+                        Đợi nhà cung cấp xác nhận
+                    </span>
+                {{/if}}
+            {{/if}}
+
+            {{#if (eq order.status 'Confirmed')}}
+                {{#if isSupplier}}
+                    <form action="{{backUrl}}/{{order._id}}/deliver" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Bạn có chắc chắn muốn chuyển đổi trạng thái giao hàng?')">
+                            <i class="fa fa-paper-plane mr-1"></i> Đã giao hàng
+                        </button>
+                    </form>
+                {{/if}}
+                {{#if canCheckGoods}}
+                    <a href="/admin/purchase-order/{{order._id}}/check" class="btn btn-warning btn-sm ml-2">
+                        <i class="fa fa-truck mr-1"></i> Kiểm hàng nhận
+                    </a>
+                {{/if}}
+            {{/if}}
+
+            {{#if (eq order.status 'Delivered')}}
+                {{#if canCheckGoods}}
+                    <a href="/admin/purchase-order/{{order._id}}/check" class="btn btn-primary btn-sm">
+                        <i class="fa fa-truck mr-1"></i> Kiểm hàng nhận
+                    </a>
+                {{/if}}
+            {{/if}}
+
+
+
+            {{#if (eq order.status 'Imported')}}
+                {{#if isWarehouse}}
+                    <span class="badge badge-success py-2 px-3 font-weight-bold" style="font-size: 13px;">
+                        <i class="fa fa-check-circle mr-1"></i> Đã nhập kho
+                    </span>
+                {{else}}
+                    {{#if isSupplier}}
+                        <span class="badge badge-success py-2 px-3 font-weight-bold" style="font-size: 13px;">
+                            <i class="fa fa-check-circle mr-1"></i> Đã nhập kho
+                        </span>
+                    {{else}}
+                        <form action="{{backUrl}}/{{order._id}}/complete" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xác nhận hoàn thành đơn đặt hàng này?')">
+                                <i class="fa fa-check-circle mr-1"></i> Hoàn thành PO
+                            </button>
+                        </form>
+                    {{/if}}
+                {{/if}}
+            {{/if}}
+
+            {{#if (eq order.status 'Completed')}}
+                <span class="badge badge-success py-2 px-3 font-weight-bold" style="font-size: 13px;">
+                    <i class="fa fa-check-circle mr-1"></i> Đã hoàn thành
+                </span>
+            {{/if}}
+
+            {{#if (eq order.status 'Cancelled')}}
+                <span class="badge badge-danger py-2 px-3 font-weight-bold" style="font-size: 13px;">
+                    <i class="fa fa-times-circle mr-1"></i> Đã hủy
+                </span>
+            {{/if}}
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="print-header d-none">
+
+            <div class="text-center mb-4">
+
+                <h2 class="font-weight-bold mb-1">
+                    LUNA JEWELRY
+                </h2>
+
+                <div>
+                    123 Nguyễn Văn Linh, TP.HCM
+                </div>
+
+                <div>
+                    Hotline: 0909 295 910
+                </div>
+
+                <hr>
+
+                <h3 class="font-weight-bold">
+                    PHIẾU NHẬP KHO
+                </h3>
+
+            </div>
+
+        </div>
+        <div class="row">
+
+            <div class="col-lg-12">
+
+                <table class="table table-bordered receipt-table mb-0">
+
+                    <tbody>
+
+                    <tr>
+
+                        <th width="18%">Mã phiếu nhập</th>
+
+                        <td width="32%">
+                            {{order.purchaseOrderCode}}
+                        </td>
+
+                        <th width="18%">Ngày lập</th>
+
+                        <td width="32%">
+                            {{formatDate order.createdAt}}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Nhà cung cấp</th>
+
+                        <td>
+                            {{order.supplier.name}}
+                        </td>
+
+                        <th>Người lập phiếu</th>
+
+                        <td>
+                            {{order.createdBy.firstName}} {{order.createdBy.lastName}}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Thủ kho</th>
+
+                        <td>
+
+                            {{#if order.importedBy}}
+
+                                {{order.importedBy.firstName}}
+                                {{order.importedBy.lastName}}
+
+                            {{else}}
+
+                                -
+
+                            {{/if}}
+
+                        </td>
+
+                        <th>Ngày nhập</th>
+
+                        <td>
+
+                            {{#if order.importDate}}
+
+                                {{formatDate order.importDate}}
+
+                            {{else}}
+
+                                -
+
+                            {{/if}}
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Phiếu RFQ</th>
+
+                        <td>
+
+                            <a
+                                    href="/admin/request-for-quotation/{{order.requestForQuotation}}">
+
+                                Xem RFQ
+
+                            </a>
+
+                        </td>
+
+                        <th>Mã báo giá</th>
+
+                        <td>
+
+                            {{#if order.quotation.quotationCode}}
+
+                                {{order.quotation.quotationCode}}
+
+                            {{else}}
+
+                                QT-{{shortId order.quotation}}
+
+                            {{/if}}
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Trạng thái</th>
+
+                        <td>
+
+                            {{#if (eq order.status 'Delivered')}}
+
+                                {{#if isWarehouse}}
+
+                                    <span class="badge badge-warning">
+                                Chờ nhập kho
+                            </span>
+
+                                {{else}}
+
+                                    <span class="badge badge-primary">
+                                Đã giao hàng
+                            </span>
+
+                                {{/if}}
+
+                            {{else}}
+
+                                <span class="badge badge-{{#if (eq order.status 'PendingConfirmation')}}warning{{else}}{{#if (eq order.status 'Confirmed')}}info{{else}}{{#if (eq order.status 'Imported')}}success{{else}}{{#if (eq order.status 'Completed')}}success{{else}}{{#if (eq order.status 'Cancelled')}}danger{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}">
+
+                                    {{translateStatus order.status user.role}}
+
+                                </span>
+
+                            {{/if}}
+
+                        </td>
+
+                        <th>Ghi chú</th>
+
+                        <td>
+
+                            {{#unless isSupplier}}
+                                {{#if order.warehouseNote}}
+
+                                    {{order.warehouseNote}}
+
+                                {{else}}
+
+                                    -
+
+                                {{/if}}
+                            {{else}}
+                                -
+                            {{/unless}}
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+                {{#if order.isShortage}}
+
+                    <div class="alert alert-warning mt-3 mb-0">
+
+                        <strong>
+
+                            Lưu ý:
+
+                        </strong>
+
+                        Kho ghi nhận đơn hàng giao thiếu.
+                        Vui lòng làm việc với nhà cung cấp.
+
+                    </div>
+
+                {{/if}}
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-dark">
+            <i class="fa fa-list-alt mr-2"></i>
+            CHI TIẾT HÀNG HÓA NHẬP KHO
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th width="5%" class="text-center">STT</th>
+                    <th>Ảnh</th>
+                    <th width="35%">Tên hàng hóa</th>
+                    <th width="10%">SL Đặt</th>
+                    <th width="10%" >SL Nhận</th>
+                    {{#unless isWarehouse}}
+                        <th width="15%" >Đơn giá</th>
+                        <th width="15%" >Thành tiền</th>
+                    {{/unless}}
+                    <th width="15%">Ghi chú</th>
+                    <th width="10%" >Kết quả</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {{#each order.items}}
+                        <tr>
+                            <td class="align-middle">{{add @index 1}}</td>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center">
+                                    {{#if images.length}}
+                                        <img src="{{images.[0]}}" alt="{{productName}}" class="rounded shadow-sm mr-3 border" style="width: 70px; height: 70px; object-fit: cover;">
+                                    {{else}}
+                                        <div class="rounded shadow-sm mr-3 border d-flex align-items-center justify-content-center bg-light text-muted" style="width: 70px; height: 70px;">
+                                            <i class="fe fe-image" style="font-size: 24px;"></i>
+                                        </div>
+                                    {{/if}}
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="font-weight-bold text-dark mb-1">{{productName}}</div>
+                                    <div class="text-muted" style="font-size: 12px; line-height: 1.4;">
+                                        <span class="mr-2"><i class="fa fa-tag mr-1"></i>{{#if brand.name}}{{brand.name}}{{else}}{{#if brand}}{{brand}}{{else}}-{{/if}}{{/if}}</span>
+                                        <span class="mr-2"><i class="fa fa-folder-open mr-1"></i>{{#if category.name}}{{category.name}}{{else}}{{#if category}}{{category}}{{else}}-{{/if}}{{/if}}</span>
+                                        <span class="mr-2"><i class="fa fa-cube mr-1"></i>{{#if material}}{{material}}{{else}}-{{/if}}</span>
+                                        <span class="mr-2"><i class="fa fa-ruler mr-1"></i><strong>Size: {{size}}</strong></span>
+                                        {{#if filters.length}}
+                                            <div class="mt-1">
+                                                {{#each filters}}
+                                                    <span class="badge badge-light border text-muted mr-1">{{this}}</span>
+                                                {{/each}}
+                                            </div>
+                                        {{/if}}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="align-middle">{{quantityOrdered}}</td>
+                            <td class="align-middle font-weight-bold {{#if (eq quantityReceived quantityOrdered)}}text-success{{else}}text-danger{{/if}}">
+                                {{#if quantityReceived}}{{quantityReceived}}{{else}}0{{/if}}
+                            </td>
+                            {{#unless ../isWarehouse}}
+                            <td class="align-middle text-primary font-weight-bold">{{formatCurrency purchasePrice}} ₫</td>
+                            <td class="align-middle text-danger font-weight-bold">{{formatCurrency (multiply purchasePrice quantityOrdered)}} ₫</td>
+                            {{/unless}}
+                            <td class="align-middle">
+                                {{#unless ../isSupplier}}
+                                    {{#if warehouseNote}}
+                                        <span class="text-muted">{{warehouseNote}}</span>
+                                    {{else}}
+                                        -
+                                    {{/if}}
+                                {{else}}
+                                    -
+                                {{/unless}}
+                            </td>
+                            <td class="align-middle">
+                                {{#if (eq status 'Pending')}}
+                                    <span class="badge badge-secondary">Chờ nhận</span>
+                                {{/if}}
+                                {{#if (eq status 'Received')}}
+                                    <span class="badge badge-success">Đủ hàng</span>
+                                {{/if}}
+                                {{#if (eq status 'Shortage')}}
+                                    <span class="badge badge-danger">Thiếu hàng</span>
+                                {{/if}}
+                            </td>
+                        </tr>
+                    {{/each}}
+
+                {{#unless isWarehouse}}
+                <tr class="bg-light">
+                    <td colspan="5" class="text-right font-weight-bold">Tổng tiền PO:</td>
+                    <td colspan="3" class="font-weight-bold text-danger" style="font-size: 16px;">{{formatCurrency order.totalAmount}} ₫</td>
+                </tr>
+                {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{#unless isWarehouse}}
+<!-- Signatures removed as they are in the new print document -->
+<!-- Lịch sử xử lý PO -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Lịch sử xử lý đơn hàng</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="bg-light">
+                <tr>
+                    <th width="20%">Thời gian</th>
+                    <th width="20%">Vai trò</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                {{#each order.history}}
+                    <tr>
+                        <td>{{formatDate createdAt}}</td>
+                        <td>
+                            <span class="badge badge-light border text-uppercase font-weight-bold" style="font-size: 11px;">
+                                {{role}}
+                            </span>
+                        </td>
+                        <td class="font-weight-bold text-dark">
+                            {{action}} {{#if description}} - <span class="text-muted font-weight-normal">{{description}}</span>{{/if}}
+                        </td>
+                    </tr>
+                {{/each}}
+                {{#unless order.history}}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-3">
+                            Chưa có lịch sử xử lý nào được ghi lại.
+                        </td>
+                    </tr>
+                {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{/unless}}

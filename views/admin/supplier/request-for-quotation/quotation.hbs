@@ -1,0 +1,425 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin/dashboard">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/supplier/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item"><a href="/supplier/request-for-quotation/{{rfq._id}}">{{rfq.requestCode}}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Báo giá chi tiết</li>
+    </ol>
+</nav>
+
+{{#if isReadOnly}}
+    <!-- Giao diện xem chi tiết báo giá đã gửi (Read-only) -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h5 class="m-0 font-weight-bold text-primary">Thông tin báo giá đã gửi ({{quotation.quotationCode}})</h5>
+            <span class="badge badge-success py-2 px-3">
+                {{translateStatus quotation.status}}
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Mã báo giá:</strong> {{quotation.quotationCode}}</p>
+                    <p class="mb-1"><strong>Ngày gửi:</strong> {{formatDate quotation.createdAt}}</p>
+                </div>
+                <div class="col-md-6 text-right">
+                    <p class="mb-1"><strong>Tổng giá trị đề xuất:</strong> <span class="text-danger font-weight-bold" style="font-size: 16px;">{{formatCurrency quotation.totalAmount}} VND</span></p>
+                </div>
+            </div>
+            <div class="form-group mb-0">
+                <label class="font-weight-bold">Ghi chú gửi kèm:</label>
+                <p class="text-muted bg-light p-3 rounded mb-0">{{#if quotation.notes}}{{quotation.notes}}{{else}}Không có ghi chú{{/if}}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách sản phẩm báo giá -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h5 class="m-0 font-weight-bold text-primary">Danh sách sản phẩm báo giá</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" style="font-size: 13px;">
+                    <thead class="bg-light">
+                        <tr>
+                            <th width="5%" class="text-center">STT</th>
+                            <th>Tên sản phẩm đề xuất</th>
+                            <th>Thương hiệu</th>
+                            <th>Danh mục</th>
+                            <th width="8%" class="text-center">Size</th>
+                            <th>Số lượng</th>
+                            <th width="15%" class="text-right">Giá đề xuất (VND)</th>
+                            <th width="10%" class="text-center">Cung cấp</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each quotation.items}}
+                            <tr>
+                                <td class="text-center">{{add @index 1}}</td>
+                                <td class="font-weight-bold text-dark">{{proposedProductName}}</td>
+                                <td>
+                                    {{#each ../brands}}
+                                        {{#if (eq _id ../brand)}}{{name}}{{/if}}
+                                    {{/each}}
+                                </td>
+                                <td>
+                                    {{#each ../categories}}
+                                        {{#if (eq _id ../category)}}{{name}}{{/if}}
+                                    {{/each}}
+                                </td>
+                                <td class="text-center font-weight-bold">{{size}}</td>
+                                <td class="text-right text-danger font-weight-bold">{{formatCurrency proposedPurchasePrice}}</td>
+                                <td class="text-center">
+                                    {{#if canSupply}}
+                                        <span class="badge badge-success">Có hàng</span>
+                                    {{else}}
+                                        <span class="badge badge-danger">Hết hàng</span>
+                                    {{/if}}
+                                </td>
+                                <td>{{note}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex mb-5">
+        <a href="/supplier/request-for-quotation/{{rfq._id}}" class="btn btn-secondary">
+            <i class="fa fa-arrow-left mr-1"></i> Quay lại chi tiết RFQ
+        </a>
+    </div>
+{{else}}
+    <!-- Form Điền Báo Giá (Edit Mode) -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-4 text-center">
+            <h3 class="font-weight-bold text-primary mb-2">
+                BÁO GIÁ NHÀ CUNG CẤP
+            </h3>
+
+            <h5 class="text-dark mb-0">
+                {{rfq.requestCode}}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="card border-left-primary shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Mã RFQ:</strong>
+                                {{rfq.requestCode}}
+                            </p>
+                            <p>
+                                <strong>Tiêu đề:</strong>
+                                {{rfq.title}}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Loại RFQ:</strong>
+                                {{#if allowCreateProducts}}
+                                    General
+                                {{else}}
+                                    Specific
+                                {{/if}}
+                            </p>
+                            <p>
+                                <strong>Hạn báo giá:</strong>
+                                <span class="text-danger">
+                                    {{formatDate rfq.deadline}}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form action="/supplier/request-for-quotation/{{rfq._id}}/quotation" method="POST" enctype="multipart/form-data">
+                <!-- Tải dữ liệu nhanh (MOCK) hoặc Thêm sản phẩm -->
+                {{#if allowCreateProducts}}
+                    <div class="alert alert-info">
+                        RFQ này không chỉ định sản phẩm.
+                        Bạn có thể thêm các sản phẩm muốn báo giá.
+                    </div>
+
+                <div class="card shadow mb-4 bg-light border-left-info">
+                    <div class="card-body py-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="input-group input-group-sm">
+                                    <div class="d-flex w-100">
+                                        <div class="custom-file flex-grow-1">
+                                            <input type="file" class="custom-file-input" id="excelFile" accept=".xlsx, .xls">
+                                            <label class="custom-file-label" for="excelFile">Chọn file Excel...</label>
+                                        </div>
+                                        <a href="/excel/quotation-template.xlsx" class="btn btn-info ml-3" download="quotation-template.xlsx">
+                                            <i class="fa fa-download"></i> Tải file mẫu
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-right">
+                                {{#if allowCreateProducts}}
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="addQuotationRow()">
+                                        <i class="fa fa-plus mr-1"></i>Thêm từng sản phẩm
+                                    </button>
+                                {{/if}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{else}}
+
+                    <div class="alert alert-warning">
+                        RFQ này đã chỉ định sản phẩm.
+                        Bạn chỉ cần nhập giá và thông tin cho các sản phẩm được yêu cầu.
+                    </div>
+
+                {{/if}}
+                <h6 class="font-weight-bold text-primary mb-3">Danh sách sản phẩm báo giá</h6>
+                
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered align-middle" style="font-size: 13px; min-width: 1000px;">
+                        <thead class="bg-light text-center">
+                        <tr>
+                            <th>STT</th>
+                            <th width="8%">Hình ảnh</th>
+                            <th width="15%">Tên SP đề xuất <span class="text-danger">*</span></th>
+                            <th width="8%">Size <span class="text-danger">*</span></th>
+                            <th>Số lượng<span class="text-danger">*</span></th>
+                            <th width="10%">Phân loại<span class="text-danger">*</span></th>
+                            <th>Giá nhập <span class="text-danger">*</span></th>
+                            <th>Thành tiền</th>
+                            <th width="20%">Mô tả</th>
+                            <th>Trạng thái</th>
+                            <th width="4%"></th>
+                        </tr>
+                        </thead>
+                    {{#if allowCreateProducts}}
+                        <tbody id="quotation-items-tbody">
+                        {{#each quotation.items}}
+                            <tr class="quotation-item-row" id="qrow-{{@index}}" data-index="{{@index}}">
+                                <td class="stt align-middle text-center">{{add @index 1}}</td>
+                                <td class="align-middle text-center">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <img class="img-preview mb-2 border rounded" src="{{#if proposedImages.[0]}}{{proposedImages.[0]}}{{/if}}" style="width: 70px; height: 70px; object-fit: cover; {{#unless proposedImages.[0]}}display: none;{{/unless}}">
+                                        <img class="img-preview quotation-image-preview">
+                                        <label class="btn btn-sm btn-outline-secondary mb-0 px-2 py-1" style="font-size: 11px; cursor: pointer;">
+                                            <i class="fa fa-camera"></i> Chọn ảnh
+                                            <input type="file" name="items[{{@index}}][image]" accept="image/*" class="d-none" onchange="previewUploadImage(this)">
+                                        </label>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <input type="text" name="items[{{@index}}][proposedProductName]" class="form-control form-control-sm font-weight-bold" value="{{proposedProductName}}" required>
+                                </td>
+                                <td class="align-middle">
+                                    <input type="text" name="items[{{@index}}][size]" class="form-control form-control-sm text-center" value="{{size}}" required>
+                                </td>
+                                <td class="align-middle">
+                                    <input type="number" name="items[{{@index}}][quantityRequested]" class="form-control form-control-sm text-center quantity-requested" value="{{quantityRequested}}" min="1" required>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="row no-gutters">
+                                        <div class="col-12 mb-2">
+                                            <select name="items[{{@index}}][brand]" class="form-control form-control-sm" required>
+                                                <option value="">-- Brand --</option>
+                                                {{#each ../brands}}
+                                                    <option value="{{_id}}" {{#if (eq _id ../brand)}}selected{{/if}}>{{name}}</option>
+                                                {{/each}}
+                                            </select>
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <select name="items[{{@index}}][category]" class="form-control form-control-sm" required>
+                                                <option value="">-- Category --</option>
+                                                {{#each ../categories}}
+                                                    <option value="{{_id}}" {{#if (eq _id ../category)}}selected{{/if}}>{{name}}</option>
+                                                {{/each}}
+                                            </select>
+                                        </div>
+                                        <div class="col-6 pr-1">
+                                            <input name="items[{{@index}}][material]" class="form-control form-control-sm" value="{{material}}" placeholder="Material">
+                                        </div>
+                                        <div class="col-6 pl-1">
+                                            <input name="items[{{@index}}][filters]" class="form-control form-control-sm" placeholder="Filters" value="{{join filters ','}}">
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <input type="number" name="items[{{@index}}][proposedPurchasePrice]" class="form-control form-control-sm text-right text-danger font-weight-bold" value="{{proposedPurchasePrice}}" min="1000" step="1000" required>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="quotation-total font-weight-bold text-danger">
+                                        0
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    <textarea name="items[{{@index}}][shortDescription]" class="form-control form-control-sm mb-2" rows="2" placeholder="Short Description...">{{shortDescription}}</textarea>
+                                    <textarea name="items[{{@index}}][description]" class="form-control form-control-sm" rows="2" placeholder="Detailed Description...">{{description}}</textarea>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="mb-2">
+                                        <select name="items[{{@index}}][canSupply]" class="form-control form-control-sm">
+                                            <option value="true" {{#if canSupply}}selected{{/if}}>Có</option>
+                                            <option value="false" {{#unless canSupply}}selected{{/unless}}>Không</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <input type="text" name="items[{{@index}}][note]" class="form-control form-control-sm" value="{{note}}" placeholder="Ghi chú...">
+                                    </div>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <button type="button" class="border-0 bg-transparent p-0" onclick="removeQuotationRow(this)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-trash3 text-danger" viewBox="0 0 16 16">
+                                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"></path>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        {{/each}}
+                        </tbody>
+                    {{else}}
+                        <tbody id="quotation-items-tbody">
+                        {{#each rfq.items}}
+                            <tr>
+                                <td class="align-middle text-center">{{add @index 1}}>
+                                    <input type="hidden" name="items[{{@index}}][rfqItem]" value="{{_id}}">
+                                </td>
+                                <td class="align-middle text-center">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <img class="img-preview mb-2 border rounded" src="{{#if image}}{{image}}{{/if}}" style="width: 60px; height: 60px; object-fit: cover; {{#unless image}}display: none;{{/unless}}">
+                                        <label class="btn btn-sm btn-outline-secondary mb-0 px-2 py-1" style="font-size: 11px; cursor: pointer;">
+                                            <i class="fa fa-camera"></i> Chọn ảnh
+                                            <input type="file" name="items[{{@index}}][image]" accept="image/*" class="d-none" onchange="previewUploadImage(this)">
+                                        </label>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="font-weight-bold text-dark">{{draftProductName}}</div>
+                                    <input type="hidden" name="items[{{@index}}][proposedProductName]" value="{{draftProductName}}">
+                                </td>
+                                <td class="align-middle text-center">
+                                    <span class="badge badge-light border">{{size}}</span>
+                                    <input type="hidden" name="items[{{@index}}][size]" value="{{size}}">
+                                </td>
+                                <td class="align-middle text-center">
+                                    {{quantityRequested}}
+                                </td>
+                                <td class="align-middle">
+                                    <div class="text-muted" style="font-size: 12px; line-height: 1.5;">
+                                        <div class="mb-1"><i class="fa fa-tag mr-1"></i><strong>Thương hiệu:</strong> {{brand.name}}</div>
+                                        <div class="mb-1"><i class="fa fa-folder-open mr-1"></i><strong>Danh mục:</strong> {{category.name}}</div>
+                                        <div class="mb-1"><i class="fa fa-cube mr-1"></i><strong>Chât liệu:</strong> {{material}}</div>
+                                        <div><i class="fa fa-filter mr-1"></i><strong>Bộ lọc:</strong> {{join filters ','}}</div>
+                                    </div>
+                                    <input type="hidden" name="items[{{@index}}][brand]" value="{{brand._id}}">
+                                    <input type="hidden" name="items[{{@index}}][category]" value="{{category._id}}">
+                                    <input type="hidden" name="items[{{@index}}][material]" value="{{material}}">
+                                    <input type="hidden" name="items[{{@index}}][filters]" value="{{join filters ','}}">
+                                </td>
+                                <td class="align-middle">
+                                    <input type="number" name="items[{{@index}}][proposedPurchasePrice]" value="{{proposedPurchasePrice}}" class="form-control form-control-sm text-right text-danger font-weight-bold" min="1000" step="1000" required>
+                                </td>
+                                <td class="align-middle text-right">
+                                    <span class="quotation-total font-weight-bold text-danger">
+                                        0
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    <textarea name="items[{{@index}}][shortDescription]" class="form-control form-control-sm mb-2" rows="2" placeholder="Short Description...">{{shortDescription}}</textarea>
+                                    <textarea name="items[{{@index}}][description]" class="form-control form-control-sm" rows="2" placeholder="Detailed Description...">{{description}}</textarea>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="mb-2">
+                                        <select name="items[{{@index}}][canSupply]" class="form-control form-control-sm">
+                                            <option value="true" {{#if canSupply}}selected{{/if}}>Có</option>
+                                            <option value="false" {{#unless canSupply}}selected{{/unless}}>Không</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <input type="text" name="items[{{@index}}][note]" class="form-control form-control-sm" value="{{note}}" placeholder="Ghi chú...">
+                                    </div>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <button class="btn btn-sm btn-outline-secondary" disabled>
+                                        <i class="fa fa-ban"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        {{/each}}
+                        </tbody>
+                    {{/if}}
+                    </table>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="notes" class="font-weight-bold class-dark">Ghi chú gửi kèm:</label>
+                    <textarea name="notes" id="notes" class="form-control" rows="3" 
+                              placeholder="Nhập ghi chú thêm cho báo giá này (nếu có)...">{{quotation.notes}}</textarea>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <a href="/supplier/request-for-quotation/{{rfq._id}}" class="btn btn-secondary mr-2">
+                        <i class="fa fa-arrow-left mr-1"></i> Quay lại
+                    </a>
+                    <button type="submit" name="status" value="Draft" class="btn btn-outline-info mr-2">
+                        <i class="fa fa-save mr-1"></i> Lưu nháp
+                    </button>
+                    <button type="submit" name="status" value="Submitted" class="btn btn-success">
+                        <i class="fa fa-paper-plane mr-1"></i> Gửi báo giá
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{{/if}}
+
+<!-- Template chứa danh sách Brand và Category từ DB cung cấp cho JS -->
+<script id="brand-options-template" type="text/template">
+    {{#each brands}}
+        <option value="{{_id}}">{{name}}</option>
+    {{/each}}
+</script>
+
+<script id="category-options-template" type="text/template">
+    {{#each categories}}
+        <option value="{{_id}}">{{name}}</option>
+    {{/each}}
+</script>
+
+<!-- Thư viện SheetJS để import Excel client-side -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- Load file Javascript nghiệp vụ tạo báo giá -->
+<script src="/js/quotation-create.js"></script>
+
+<script>
+function previewUploadImage(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        var imgPreview = input.closest('td').querySelector('.img-preview');
+        reader.onload = function(e) {
+            imgPreview.src = e.target.result;
+            imgPreview.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+<style>
+    .quotation-image-preview{
+        transition: .2s;
+        cursor:pointer;
+    }
+
+    .quotation-image-preview:hover{
+        transform:scale(2.3);
+        z-index:999;
+        position:relative;
+    }
+</style>

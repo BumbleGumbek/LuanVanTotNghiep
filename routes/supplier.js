@@ -83,7 +83,7 @@ router.post('/edit/:id', async (req, res, next) => {
 
 });
 
-router.get('/delete/:id', async (req, res, next) => {
+router.delete('/:id', async (req, res, next) => {
     try {
         await Supplier.findByIdAndDelete(req.params.id);
         res.redirect('/admin/supplier');

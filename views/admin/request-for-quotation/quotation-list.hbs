@@ -1,0 +1,113 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation/{{rfq._id}}">{{rfq.requestCode}}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Danh sách báo giá nhận được</li>
+    </ol>
+</nav>
+
+<!-- Thông tin chung RFQ -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Thông tin yêu cầu báo giá (RFQ)</h5>
+        <div>
+            {{#if (eq rfq.status "Published")}}
+                <a href="/admin/request-for-quotation/{{rfq._id}}/comparison" class="btn btn-primary btn-sm">
+                    <i class="fa fa-balance-scale mr-1"></i> So sánh &amp; Chọn báo giá
+                </a>
+            {{else}}
+                {{#if (eq rfq.status "Selected")}}
+                    <button class="btn btn-success btn-sm" disabled>
+                        <i class="fa fa-check mr-1"></i> Đã chọn báo giá
+                    </button>
+                {{else}}
+                    <button class="btn btn-secondary btn-sm" disabled>
+                        <i class="fa fa-ban mr-1"></i> So sánh báo giá (Đã đóng)
+                    </button>
+                {{/if}}
+            {{/if}}
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Mã RFQ:</strong> {{rfq.requestCode}}</p>
+                <p><strong>Tiêu đề:</strong> {{rfq.title}}</p>
+                <p><strong>Trạng thái:</strong> 
+                    <span class="badge badge-{{#if (eq rfq.status "Draft")}}secondary{{else}}{{#if (eq rfq.status "Published")}}success{{else}}{{#if (eq rfq.status "Selected")}}info{{else}}{{#if (eq rfq.status "Closed")}}danger{{else}}primary{{/if}}{{/if}}{{/if}}{{/if}}">
+                        {{translateStatus rfq.status}}
+                    </span>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Hạn báo giá (Deadline):</strong> {{formatDate rfq.deadline}}</p>
+                <p><strong>Ghi chú:</strong> {{rfq.note}}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Danh sách báo giá -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Danh sách báo giá từ nhà cung cấp</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle" width="100%" cellspacing="0">
+                <thead class="bg-light">
+                    <tr>
+                        <th width="5%">STT</th>
+                        <th width="15%">Mã báo giá</th>
+                        <th width="15%">Nhà cung cấp</th>
+                        <th width="10%">Số SP</th>
+                        <th width="15%">Tổng giá</th>
+                        <th width="15%">Ngày nộp</th>
+                        <th width="15%">Trạng thái</th>
+                        <th width="10%" class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each quotations}}
+                        <tr>
+                            <td>{{add @index 1}}</td>
+                            <td class="font-weight-bold text-info">{{quotationCode}}</td>
+                            <td>{{supplier.name}}</td>
+                            <td class="text-center">
+                                {{items.length}}
+                            </td>
+                            <td class="text-right text-danger font-weight-bold">
+                                {{formatCurrency totalAmount}}
+                            </td>
+                            <td>
+                                {{formatDate createdAt}}
+                            </td>
+                             <td>
+                                 <span class="badge badge-{{#if (eq status "Submitted")}}info{{else}}{{#if (eq status "Selected")}}success{{else}}{{#if (eq status "Draft")}}secondary{{else}}danger{{/if}}{{/if}}{{/if}}">
+                                     {{translateStatus status}}
+                                 </span>
+                             </td>
+                            <td class="text-center">
+                                <a href="/admin/request-for-quotation/{{../rfq._id}}/quotation/{{_id}}" class="btn btn-outline-primary btn-sm">
+                                    Xem chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    {{/each}}
+                    {{#unless quotations}}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Chưa nhận được báo giá nào cho yêu cầu này.</td>
+                        </tr>
+                    {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex mb-5">
+    <a href="/admin/request-for-quotation" class="btn btn-secondary">
+        <i class="fa fa-arrow-left mr-1"></i> Quay lại
+    </a>
+</div>

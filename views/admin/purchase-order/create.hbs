@@ -1,0 +1,124 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/purchase-order">Đơn đặt hàng</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Tạo đơn đặt hàng</li>
+    </ol>
+</nav>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Tạo đơn đặt hàng (PO) từ Báo giá {{quotation.quotationCode}}</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-4">
+            <p class="mb-1"><strong>Nhà cung cấp:</strong> {{quotation.supplier.name}}</p>
+            <p class="mb-1"><strong>Mã báo giá gốc:</strong> {{quotation.quotationCode}}</p>
+            <p class="mb-0"><strong>Ghi chú báo giá:</strong> {{quotation.notes}}</p>
+        </div>
+
+        <form action="/admin/purchase-order/create/from-quotation/{{quotation._id}}" method="POST">
+            <h6 class="font-weight-bold text-primary mb-3">Xác nhận số lượng đặt hàng cho từng sản phẩm</h6>
+            
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle" style="font-size: 13px;">
+                    <thead class="bg-light">
+                        <tr>
+                            <th width="5%" class="text-center">Chọn</th>
+                            <th width="5%" class="text-center">STT</th>
+                            <th width="40%">Tên sản phẩm</th>
+                            <th width="10%" class="text-center">Loại</th>
+                            <th width="18%" class="text-right">Giá nhập đề xuất (VND)</th>
+                            <th width="22%" class="text-center">Số lượng đặt hàng <span class="text-danger">*</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each quotation.items}}
+                            {{#if canSupply}}
+                            <tr>
+                                <td class="text-center align-middle">
+                                    <input type="checkbox" name="selected[{{_id}}]" value="1" checked
+                                           class="item-checkbox" style="width:16px;height:16px;cursor:pointer;"
+                                           onchange="toggleRow(this)">
+                                </td>
+                                <td class="text-center">{{add @index 1}}</td>
+                                <td>
+                                    <div class="mb-2 text-primary font-weight-bold" style="font-size: 14px;">
+                                        {{proposedProductName}}
+                                    </div>
+                                    <div style="font-size: 12px; line-height: 1.6;" class="text-dark">
+                                        <div><strong>Brand:</strong> {{brand.name}}</div>
+                                        <div><strong>Category:</strong> {{category.name}}</div>
+                                        <div><strong>Material:</strong> {{material}}</div>
+                                        <div><strong>Size:</strong> {{size}}</div>
+                                        {{#if filters.length}}
+                                        <div><strong>Filters:</strong>
+                                            <ul class="pl-3 mb-0" style="list-style-type: disc;">
+                                                {{#each filters}}
+                                                    <li>{{this}}</li>
+                                                {{/each}}
+                                            </ul>
+                                        </div>
+                                        {{/if}}
+                                    </div>
+                                    <small class="text-muted mt-2 d-block">
+                                        Nếu sản phẩm đã tồn tại hệ thống sẽ cập nhật tồn kho.
+                                        Nếu chưa tồn tại hệ thống sẽ tự tạo khi nhập kho.
+                                    </small>
+                                    <input type="hidden" name="size[{{_id}}]" value="{{size}}">
+                                    <input type="hidden" name="brand[{{_id}}]" value="{{brand}}">
+                                    <input type="hidden" name="category[{{_id}}]" value="{{category}}">
+                                    <input type="hidden" name="material[{{_id}}]" value="{{material}}">
+                                    <input type="hidden" name="shortDescription[{{_id}}]" value="{{shortDescription}}">
+                                    <input type="hidden" name="description[{{_id}}]" value="{{description}}">
+                                    <input type="hidden" name="filters[{{_id}}]" value="{{join filters ','}}">
+                                    <input type="hidden" name="images[{{_id}}]" value="{{join proposedImages ','}}">
+                                    <input type="hidden" name="maxQuantity[{{_id}}]" value="{{quantityRequested}}">
+                                </td>
+                                <td class="text-center">
+                                    {{#if product}}
+                                        <span class="badge badge-info">Có sẵn</span>
+                                    {{else}}
+                                        <span class="badge badge-warning">Mới</span>
+                                    {{/if}}
+                                </td>
+                                <td class="text-right text-danger font-weight-bold">{{formatCurrency proposedPurchasePrice}}</td>
+                                <td>
+                                    <div class="text-muted mb-1" style="font-size: 11px;">NCC có thể cung cấp tối đa: <strong>{{quantityRequested}}</strong></div>
+                                    <input type="number" name="quantity[{{_id}}]" class="form-control form-control-sm text-right"
+                                           required min="1" max="{{quantityRequested}}" value="{{quantityRequested}}">
+                                </td>
+                            </tr>
+                            {{/if}}
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="/admin/request-for-quotation/{{quotation.requestForQuotation._id}}/comparison" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left mr-1"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fa fa-check mr-1"></i> Tạo đơn đặt hàng
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleRow(checkbox) {
+    var row = checkbox.closest('tr');
+    var input = row.querySelector('input[type="number"]');
+    if (checkbox.checked) {
+        row.style.opacity = '1';
+        input.disabled = false;
+        input.required = true;
+    } else {
+        row.style.opacity = '0.4';
+        input.disabled = true;
+        input.required = false;
+    }
+}
+</script>

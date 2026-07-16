@@ -1,0 +1,233 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Tạo yêu cầu báo giá</li>
+    </ol>
+</nav>
+
+<form id="rfq-create-form" action="/admin/request-for-quotation/create" method="POST">
+    <!-- Card Thông tin chung RFQ -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h5 class="m-0 font-weight-bold text-primary">Thông tin chung RFQ</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="form-group">
+                <label class="font-weight-bold d-block">
+                    Loại yêu cầu báo giá
+                </label>
+
+                <div class="custom-control custom-radio custom-control-inline">
+                    <input
+                            type="radio"
+                            id="generalRFQ"
+                            name="requestType"
+                            value="General"
+                            class="custom-control-input"
+                            {{#unless isSpecificRFQ}}checked{{/unless}}>
+
+                    <label class="custom-control-label" for="generalRFQ">
+                        Báo giá toàn bộ sản phẩm
+                    </label>
+                </div>
+
+                <div class="custom-control custom-radio custom-control-inline">
+                    <input
+                            type="radio"
+                            id="specificRFQ"
+                            name="requestType"
+                            value="Specific"
+                            class="custom-control-input"
+                            {{#if isSpecificRFQ}}checked{{/if}}>
+
+                    <label class="custom-control-label" for="specificRFQ">
+                        Báo giá sản phẩm chỉ định
+                    </label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="requestCode" class="font-weight-bold">Mã RFQ:</label>
+                        <input type="text" id="requestCode" class="form-control" readonly 
+                               placeholder="Hệ thống tự động sinh mã sau khi lưu (Ví dụ: RFQ-YYYYMMDD-001)">
+                    </div>
+                    <div class="form-group">
+                        <label for="title" class="font-weight-bold">Tiêu đề RFQ <span class="text-danger">*</span>:</label>
+                        <input type="text" id="title" name="title" class="form-control" required 
+                               placeholder="Nhập tiêu đề yêu cầu báo giá...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="deadline" class="font-weight-bold">Hạn báo giá (Deadline) <span class="text-danger">*</span>:</label>
+                        <input type="datetime-local" id="deadline" name="deadline" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="note" class="font-weight-bold">Ghi chú:</label>
+                        <textarea id="note" name="note" class="form-control" rows="3" 
+                                  placeholder="Nhập ghi chú hoặc hướng dẫn cho nhà cung cấp..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div
+            id="specific-product-area"
+            style="display:none;">
+
+        <div class="card shadow mb-4">
+
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 font-weight-bold text-primary">
+                    Danh sách sản phẩm cần báo giá
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" id="specific-products-table">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="min-width:220px;">Tên sản phẩm</th>
+                                <th style="min-width:140px;">Thương hiệu</th>
+                                <th style="min-width:140px;">Danh mục</th>
+                                <th style="min-width:110px;">Kích cỡ</th>
+                                <th style="min-width:90px;">Số lượng</th>
+                                <th style="width:60px;" class="text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="specific-products-tbody">
+                            {{!-- Các dòng sản phẩm sẽ được thêm bằng JS --}}
+                            {{#each selectedProducts}}
+                            <tr class="product-row">
+                                <td>
+                                    <input type="text" name="items[{{@index}}][draftProductName]" class="form-control form-control-sm" value="{{name}}" required>
+                                </td>
+                                <td>
+                                    <select name="items[{{@index}}][brand]" class="form-control form-control-sm brand-select" required>
+                                        <option value="">-- Chọn thương hiệu --</option>
+                                        {{#each ../brands}}
+                                        <option value="{{_id}}" {{#if (eq _id ../../brandId)}}selected{{/if}}>{{name}}</option>
+                                        {{/each}}
+                                    </select>
+                                </td>
+                                <td>
+                                    <select name="items[{{@index}}][category]" class="form-control form-control-sm category-select" required>
+                                        <option value="">-- Chọn danh mục --</option>
+                                        {{#each ../categories}}
+                                        <option value="{{_id}}" {{#if (eq _id ../../categoryId)}}selected{{/if}}>{{name}}</option>
+                                        {{/each}}
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" name="items[{{@index}}][size]" class="form-control form-control-sm" value="{{initialSize}}" required>
+                                </td>
+                                <td>
+                                    <input type="number" name="items[{{@index}}][quantityRequested]" class="form-control form-control-sm" min="1" value="1" required>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-danger btn-sm btn-remove-row">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-trash3 text-danger" viewBox="0 0 16 16">
+                                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"></path>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+
+                <button
+                    type="button"
+                    id="btn-add-product-row"
+                    class="btn btn-outline-primary btn-sm mt-2">
+                    <i class="fa fa-plus mr-1"></i> Thêm dòng
+                </button>
+
+                {{!-- Template dữ liệu cho select Brand --}}
+                <script id="brands-data" type="application/json">
+                    [{{#each brands}}{"_id":"{{_id}}","name":"{{name}}"}{{#unless @last}},{{/unless}}{{/each}}]
+                </script>
+
+                {{!-- Template dữ liệu cho select Category (lấy từ products) --}}
+                <script id="categories-data" type="application/json">
+                    [{{#each products}}{{#if category}}{"_id":"{{category._id}}","name":"{{category.name}}"}{{#unless @last}},{{/unless}}{{/if}}{{/each}}]
+                </script>
+
+                {{!-- Template HTML cho mỗi dòng sản phẩm --}}
+                <template id="product-row-template">
+                    <tr class="product-row">
+                        <td>
+                            <input
+                                type="text"
+                                name="items[__INDEX__][draftProductName]"
+                                class="form-control form-control-sm"
+                                placeholder="Tên sản phẩm..."
+                                required>
+                        </td>
+                        <td>
+                            <select
+                                name="items[__INDEX__][brand]"
+                                class="form-control form-control-sm brand-select">
+                                <option value="">-- Chọn thương hiệu --</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select
+                                name="items[__INDEX__][category]"
+                                class="form-control form-control-sm category-select">
+                                <option value="">-- Chọn danh mục --</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input
+                                type="text"
+                                name="items[__INDEX__][size]"
+                                class="form-control form-control-sm"
+                                placeholder="VD: M, L, 39..."
+                                required>
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                name="items[__INDEX__][quantityRequested]"
+                                class="form-control form-control-sm"
+                                min="1"
+                                value="1"
+                                required>
+                        </td>
+                        <td class="text-center">
+                            <button type="submit" class="border-0 bg-transparent p-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-trash3 text-danger" viewBox="0 0 16 16">
+                                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- Nút điều hướng cuối trang -->
+    <div class="d-flex justify-content-between mb-5">
+        <a href="/admin/request-for-quotation" class="btn btn-secondary">
+            <i class="fa fa-arrow-left mr-1"></i> Quay lại
+        </a>
+        <div>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-info mr-2">
+                <i class="fa fa-save mr-1"></i> Lưu nháp
+            </button>
+            <button type="submit" name="action" value="publish" class="btn btn-success">
+                <i class="fa fa-paper-plane mr-1"></i> Phát hành
+            </button>
+        </div>
+    </div>
+</form>

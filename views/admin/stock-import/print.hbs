@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>In Phiếu Nhập Kho</title>
+    <link rel="stylesheet" href="/css/app-light.css" id="lightTheme">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .card { border: none !important; box-shadow: none !important; }
+            .card-header, .card-body { padding: 0 !important; }
+            .print-document table th, .print-document table td { border: 1px solid #000 !important; color: #000 !important; }
+            .print-document { color: #000 !important; }
+            body { background: #fff; margin: 0; padding: 0; }
+        }
+        .receipt-paper { background: #fff; padding: 50px; max-width: 900px; margin: 0 auto; color: #000; font-family: 'Times New Roman', Times, serif; }
+        .receipt-paper th, .receipt-paper td { border-color: #000; }
+        .receipt-title { font-size: 28px; font-weight: bold; text-align: center; margin-top: 20px; }
+        .receipt-meta { text-align: center; font-style: italic; margin-bottom: 20px; font-size: 15px; }
+        .signature-box { margin-top: 50px; page-break-inside: avoid; }
+        .signature-title { font-weight: bold; text-align: center; }
+        .signature-sub { font-style: italic; text-align: center; font-size: 14px; margin-bottom: 80px; }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="container-fluid mt-4">
+        <div class="card-body p-4 bg-light no-print-bg">
+            <div class="receipt-paper print-document my-4 mx-auto" style="border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1);">
+                
+                <!-- Header -->
+                <div class="row">
+                    <div class="col-3 text-center">
+                        <img src="/img/logo.jpg" alt="Logo" style="max-width: 120px; filter: grayscale(100%);">
+                    </div>
+                    <div class="col-9 text-center mb-2">
+                        <h4 class="font-weight-bold mb-1" style="font-family: Arial, sans-serif;">CỬA HÀNG TRANG SỨC LUNA JEWELRY</h4>
+                        <div style="font-size: 14px; line-height: 1.5; color: #333;">
+                            Hệ thống bán lẻ trang sức trực tuyến<br>
+                            Điện thoại hỗ trợ kho: 0909 295 910
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div class="receipt-title">
+                    PHIẾU NHẬP KHO
+                </div>
+                <div class="receipt-meta">
+                    Ngày lập phiếu: {{formatDate stockImport.importDate}}<br>
+                    <strong>Số:</strong> {{stockImport.importCode}}
+                </div>
+
+                <!-- Info -->
+                <div class="mb-4" style="font-size: 15px; line-height: 1.8;">
+                    <div class="row">
+                        <div class="col-12">
+                            - Đơn vị (Nhà cung cấp): <strong>{{#if stockImport.supplier}}{{stockImport.supplier.name}}{{else}}......................................................{{/if}}</strong>
+                        </div>
+                        <div class="col-12">
+                            - Nhập tại kho: <strong>Kho chính Luna Jewelry</strong>
+                        </div>
+                        <div class="col-12">
+                            - Người lập phiếu: <strong>{{#if stockImport.importedBy}}{{stockImport.importedBy.lastName}} {{stockImport.importedBy.firstName}}{{else}}System{{/if}}</strong>
+                        </div>
+                        {{#if stockImport.notes}}
+                        <div class="col-12">
+                            - Ghi chú: <strong>{{stockImport.notes}}</strong>
+                        </div>
+                        {{/if}}
+                        {{#if stockImport.purchaseOrder}}
+                        <div class="col-12">
+                            - Tham chiếu PO: <strong>{{stockImport.purchaseOrder.purchaseOrderCode}}</strong>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <table class="table table-bordered mb-4" style="border-color: #000;">
+                    <thead class="text-center">
+                        <tr>
+                            <th width="5%" class="align-middle">STT</th>
+                            <th width="40%" class="align-middle">Tên, nhãn hiệu, quy cách phẩm chất vật tư, hàng hóa</th>
+                            <th width="15%" class="align-middle">ĐVT</th>
+                            <th width="15%" class="align-middle">SL thực nhập</th>
+                            <th width="10%" class="align-middle">Đơn giá</th>
+                            <th width="15%" class="align-middle">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center">1</td>
+                            <td>
+                                <strong>{{stockImport.product.name}}</strong><br>
+                                <span style="font-size: 13px;">Thương hiệu: {{stockImport.product.brand.name}} | Chất liệu: {{stockImport.product.material}}</span>
+                            </td>
+                            <td class="text-center">Cái</td>
+                            <td class="text-center font-weight-bold">{{stockImport.quantity}}</td>
+                            <td class="text-right">{{formatCurrency stockImport.purchasePrice}}</td>
+                            <td class="text-right font-weight-bold">{{formatCurrency stockImport.totalAmount}}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-right font-weight-bold text-uppercase">Cộng thành tiền:</td>
+                            <td class="text-right font-weight-bold" style="font-size: 16px;">{{formatCurrency stockImport.totalAmount}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Signatures -->
+                <div class="row signature-box">
+                    <div class="col-4">
+                        <div class="signature-title">Người giao hàng</div>
+                        <div class="signature-sub">(Ký, họ tên)</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="signature-title">Thủ kho</div>
+                        <div class="signature-sub">(Ký, họ tên)</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="signature-title">Người lập phiếu</div>
+                        <div class="signature-sub">(Ký, họ tên)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

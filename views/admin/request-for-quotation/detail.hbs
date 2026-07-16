@@ -1,0 +1,127 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+    </ol>
+</nav>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Thông tin yêu cầu báo giá (RFQ)</h5>
+        <div>
+            <a href="/admin/request-for-quotation" class="btn btn-secondary mr-2">
+                <i class="fa fa-arrow-left mr-1"></i>
+                Quay lại
+            </a>
+            <!-- Action buttons based on status -->
+            {{#if (eq rfq.status 'Draft')}}
+                <a href="/admin/request-for-quotation/edit/{{rfq._id}}" class="btn btn-warning mr-2">
+                    <i class="fa fa-pencil mr-1"></i> Sửa
+                </a>
+                <form action="/admin/request-for-quotation/publish/{{rfq._id}}" method="POST" class="d-inline mr-2">
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Bạn có chắc chắn muốn phát hành yêu cầu báo giá này?')">
+                        <i class="fa fa-paper-plane mr-1"></i> Phát hành
+                    </button>
+                </form>
+                <form action="/admin/request-for-quotation/delete/{{rfq._id}}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bản nháp này?')">
+                    <button type="submit" class="btn btn-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-trash3 mr-1" viewBox="0 0 16 16" style="display:inline-block; vertical-align:text-bottom;">
+                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"></path>
+                        </svg> Xóa bản nháp
+                    </button>
+                </form>
+            {{/if}}
+            {{#if quotationCount}}
+                <a href="/admin/request-for-quotation/{{rfq._id}}/quotations" class="btn btn-info">
+                    <i class="fa fa-list mr-1"></i>
+                    Xem báo giá
+                </a>
+            {{else}}
+                <button class="btn btn-secondary" disabled>
+                    <i class="fa fa-list mr-1"></i>
+                    Chưa có báo giá
+                </button>
+
+            {{/if}}
+            {{#if (eq rfq.status 'Selected')}}
+                <span class="badge badge-success py-2 px-3 font-weight-bold" style="font-size: 14px;">
+                    Đã chọn báo giá
+                </span>
+            {{/if}}
+            {{#if (eq rfq.status 'PO_Created')}}
+                <span class="badge badge-primary py-2 px-3 font-weight-bold" style="font-size: 14px;">
+                    Đã tạo PO
+                </span>
+            {{/if}}
+            {{#if (eq rfq.status 'Closed')}}
+                <span class="badge badge-secondary py-2 px-3 font-weight-bold" style="font-size: 14px;">
+                    Chỉ xem (Đã đóng)
+                </span>
+            {{/if}}
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">Mã RFQ:</th>
+                        <td class="font-weight-bold text-primary">{{rfq.requestCode}}</td>
+                    </tr>
+                    <tr>
+                        <th>Deadline:</th>
+                        <td class="text-danger font-weight-bold">{{formatDate rfq.deadline}}</td>
+                    </tr>
+                    <tr>
+                        <th>Trạng thái:</th>
+                        <td>
+                            <span class="badge badge-{{#if (eq rfq.status 'Draft')}}secondary{{else}}{{#if (eq rfq.status 'Published')}}success{{else}}{{#if (eq rfq.status 'Selected')}}info{{else}}{{#if (eq rfq.status 'Closed')}}danger{{else}}primary{{/if}}{{/if}}{{/if}}{{/if}}">
+                                {{translateStatus rfq.status}}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Số báo giá:</th>
+                        <td>
+                            {{quotationCount}}
+
+                            {{#if quotationCount}}
+                                <span class="badge badge-success ml-2">
+                                    Đã có báo giá
+                                </span>
+                            {{else}}
+                                <span class="badge badge-secondary ml-2">
+                                    Chưa có
+                                </span>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">Người tạo:</th>
+                        <td>{{rfq.createdBy.firstName}} {{rfq.createdBy.lastName}}</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày tạo:</th>
+                        <td>{{formatDate rfq.createdAt}}</td>
+                    </tr>
+                    <tr>
+                        <th>Ghi chú:</th>
+                        <td>
+                            {{#if rfq.note}}
+                                {{rfq.note}}
+                            {{else}}
+                                <span class="text-muted">Không có ghi chú</span>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

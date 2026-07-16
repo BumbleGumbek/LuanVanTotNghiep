@@ -10,13 +10,9 @@ router.all('/*', function (req, res, next) {
 
 /* [GET] /admin/stock-import */
 router.get('/', async function (req, res, next) {
-
     try {
-
         const keyword = (req.query.keyword || '').trim();
-
         let query = {};
-
         if (keyword) {
 
             query = {
@@ -41,6 +37,7 @@ router.get('/', async function (req, res, next) {
                 ]
             })
             .populate('supplier')
+            .populate("purchaseOrder")
             .populate('importedBy')
             .sort({
                 createdAt: -1
@@ -77,10 +74,8 @@ router.get('/:id', async function (req, res, next) {
             })
 
             .populate('supplier')
-
-            .populate('importedBy')
-
-            .populate('importRequest');
+            .populate("purchaseOrder")
+            .populate('importedBy');
 
         if (!stockImport) {
 
@@ -92,7 +87,9 @@ router.get('/:id', async function (req, res, next) {
             return res.redirect('/admin/stock-import');
 
         }
-
+        stockImport.totalAmount =
+            stockImport.quantity *
+            stockImport.purchasePrice;
         res.render(
             'admin/stock-import/detail',
             {
@@ -101,12 +98,42 @@ router.get('/:id', async function (req, res, next) {
         );
 
     } catch (err) {
-
         console.error(err);
         next(err);
-
     }
+});
 
+/* [GET] /admin/stock-import/:id/print */
+router.get('/:id/print', async function (req, res, next) {
+    try {
+        const stockImport = await StockImport.findById(req.params.id)
+            .populate({
+                path: 'product',
+                populate: [
+                    { path: 'brand' },
+                    { path: 'category' }
+                ]
+            })
+            .populate('supplier')
+            .populate("purchaseOrder")
+            .populate('importedBy');
+
+        if (!stockImport) {
+            req.flash('error_message', 'Stock import not found.');
+            return res.redirect('/admin/stock-import');
+        }
+        
+        const stObj = stockImport.toObject();
+        stObj.totalAmount = stObj.quantity * stObj.purchasePrice;
+
+        res.render('admin/stock-import/print', {
+            layout: false,
+            stockImport: stObj
+        });
+    } catch (err) {
+        console.error(err);
+        next(err);
+    }
 });
 
 module.exports = router;

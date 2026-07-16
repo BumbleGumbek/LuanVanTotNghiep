@@ -1,0 +1,89 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Yêu cầu báo giá</li>
+    </ol>
+</nav>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+            <div>
+                <h5 class="card-title mb-1">
+                    Yêu cầu báo giá (RFQ)
+                </h5>
+                <p class="card-text mb-0 text-muted">
+                    Quản lý và theo dõi các yêu cầu báo giá gửi đến nhà cung cấp.
+                </p>
+            </div>
+            <div class="flex-grow-1 d-flex justify-content-center">
+                <form class="form-inline searchform text-muted" action="/admin/request-for-quotation" method="GET">
+                    <input
+                            class="form-control mr-sm-2 bg-transparent border-0 pl-4 text-muted"
+                            type="search"
+                            name="keyword"
+                            value="{{keyword}}"
+                            placeholder="Tìm kiếm mã hoặc tiêu đề..."
+                            aria-label="Search"
+                            style="width: 300px;">
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <a href="/admin/request-for-quotation/create" class="btn btn-primary">
+                    Tạo yêu cầu báo giá
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã RFQ</th>
+                    <th>Tiêu đề</th>
+                    <th>Deadline</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Người tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                {{#each rfqs}}
+                    <tr>
+                        <td>{{add @index 1}}</td>
+                        <td>
+                            <span class="font-weight-bold text-primary">
+                                {{requestCode}}
+                            </span>
+                        </td>
+                        <td>{{title}}</td>
+                        <td>{{formatDate deadline}}</td>
+                        <td>
+                            <span class="badge badge-{{#if (eq status 'Draft')}}secondary{{else}}{{#if (eq status 'Published')}}success{{else}}{{#if (eq status 'Selected')}}info{{else}}{{#if (eq status 'Closed')}}danger{{else}}primary{{/if}}{{/if}}{{/if}}{{/if}}">
+                                {{translateStatus status}}
+                            </span>
+                        </td>
+                        <td>{{formatDate createdAt}}</td>
+                        <td>{{createdBy.firstName}} {{createdBy.lastName}}</td>
+                        <td>
+                            <a href="/admin/request-for-quotation/{{_id}}" class="btn btn-sm btn-info">
+                                <i class="fa fa-eye mr-1"></i> Xem
+                            </a>
+                        </td>
+                    </tr>
+                {{/each}}
+                {{#unless rfqs}}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-3">
+                            Không tìm thấy yêu cầu báo giá nào.
+                        </td>
+                    </tr>
+                {{/unless}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

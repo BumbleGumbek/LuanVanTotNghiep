@@ -1,0 +1,112 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin/dashboard">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/supplier/request-for-quotation">Yêu cầu báo giá</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+    </ol>
+</nav>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Thông tin RFQ</h5>
+    </div>
+    <div class="card-body">
+        {{#if allowCreateProducts}}
+            <div class="alert alert-info">
+                <i class="fa fa-info-circle mr-1"></i>
+                Cửa hàng không chỉ định sản phẩm.
+                Bạn có thể báo giá bất kỳ sản phẩm nào mà nhà cung cấp có.
+            </div>
+        {{else}}
+            <div class="alert alert-info">
+                <i class="fa fa-info-circle mr-1"></i>
+                Cửa hàng đã chỉ định danh sách sản phẩm.
+                Bạn chỉ được báo giá các sản phẩm trong yêu cầu.
+            </div>
+        {{/if}}
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">Mã RFQ :</th>
+                        <td class="font-weight-bold text-primary">{{rfq.requestCode}}</td>
+                    </tr>
+                    <tr>
+                        <th>Tiêu đề :</th>
+                        <td>{{rfq.title}}</td>
+                    </tr>
+                    <tr>
+                        <th>Deadline :</th>
+                        <td class="text-danger font-weight-bold">{{formatDate rfq.deadline}}</td>
+                    </tr>
+                    <tr>
+                        <th>Đã nhận báo giá : </th>
+                        <td class="text-danger font-weight-bold">{{quotationCount}}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">Ghi chú :</th>
+                        <td>
+                            {{#if rfq.note}}
+                                {{rfq.note}}
+                            {{else}}
+                                <span class="text-muted">Không có ghi chú</span>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#unless allowCreateProducts}}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h5 class="m-0 font-weight-bold text-primary">
+                Danh sách sản phẩm cần báo giá
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Sản phẩm</th>
+                        <th>Size</th>
+                        <th>Số lượng</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {{#each rfq.items}}
+                        <tr>
+                            <td>{{add @index 1}}</td>
+                            <td>{{draftProductName}}</td>
+                            <td>{{size}}</td>
+                            <td>{{quantityRequested}}</td>
+                        </tr>
+                    {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{{/unless}}
+<div class="d-flex justify-content-between mb-4">
+    <a href="/supplier/request-for-quotation" class="btn btn-secondary">
+        <i class="fa fa-arrow-left mr-1"></i> Quay lại
+    </a>
+    {{#if quotation}}
+        <a href="/supplier/request-for-quotation/{{rfq._id}}/quotation" class="btn btn-success">
+            <i class="fa fa-eye mr-1"></i> Xem báo giá
+        </a>
+    {{else}}
+        <a href="/supplier/request-for-quotation/{{rfq._id}}/quotation" class="btn btn-primary">
+            <i class="fa fa-paper-plane mr-1"></i> Tạo báo giá
+        </a>
+    {{/if}}
+</div>
