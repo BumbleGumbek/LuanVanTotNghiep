@@ -92,8 +92,19 @@ router.post('/', async function (req, res, next) {
             req.flash('success_message', 'Successfully registered!');
             return res.redirect('/login');
         } else {
-            req.flash('error_message', 'E-mail already exists!');
-            return res.redirect('/login');
+            return res.render(
+                'register/index',
+                {
+                    title: 'Register',
+                    errors: [{ message: 'E-mail đã được đăng ký, vui lòng sử dụng E-mail khác!' }],
+                    firstName: req.body.firstName,
+                    lastName: req.body.lastName,
+                    email: req.body.email,
+                    phone: req.body.phone,
+                    address: req.body.address,
+                    password: req.body.password
+                }
+            );
         }
     } catch (err) {
         console.error("Error during member registration:", err);

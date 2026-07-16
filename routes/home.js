@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 const Product = require("../models/Product");
 const Category = require("../models/Category");
+const Brand = require("../models/Brand");
 const Wishlist = require('../models/Wishlist');
 const Order = require('../models/Order');
 const Cart = require('../models/Cart');
@@ -14,8 +15,20 @@ const QRCode = require('qrcode');
 const { sendOrderPaidEmail } = require('../helpers/mail-helper');
 
 
-router.use((req, res, next) => {
+router.use(async (req, res, next) => {
   res.app.locals.layout = 'home';
+  try {
+    const cats = await Category.find({ status: true });
+    res.locals.categories = cats.map(c => c.toObject());
+    
+    const brs = await Brand.find({ status: true });
+    res.locals.brands = brs.map(b => b.toObject());
+    
+    const rawMaterials = await Product.distinct("material");
+    res.locals.materials = rawMaterials.filter(m => m);
+  } catch(e) {
+    console.error('Error fetching global sidebar data:', e);
+  }
   next();
 });
 
@@ -35,8 +48,9 @@ router.get('/', async function(req, res, next) {
       return productObj;
     });
 
-    const reviews = await Review.find()
-      .populate('user', 'firstName lastName')
+    const reviews = await Review.find({ status: true })
+      .populate('user', 'firstName lastName avatar')
+      .populate('product', 'name')
       .sort({ createdAt: -1 })
       .limit(6);
 
@@ -63,7 +77,7 @@ router.get('/logout', (req, res) => {
 
 router.get('/product-detail/:id', async function (req, res, next) {
   try {
-    const product = await Product.findOne({_id: req.params.id}).populate('category');
+    const product = await Product.findOne({_id: req.params.id}).populate('category').populate('brand');
     if (!product) return res.status(404).send('Product not found');
 
     let relatedProductsRaw = [];
@@ -89,6 +103,33 @@ router.get('/product-detail/:id', async function (req, res, next) {
     const productObj = product.toObject();
     productObj.inWishlist = wishlistProductIds.includes(productObj._id.toString());
 
+    const allReviewsForStats = await Review.find({ product: product._id, status: true }).select('rating').lean();
+    let totalRating = 0;
+    allReviewsForStats.forEach(r => { totalRating += r.rating; });
+    const totalReviewCount = allReviewsForStats.length;
+    const avgRating = totalReviewCount > 0 ? (totalRating / totalReviewCount).toFixed(1) : 0;
+
+    const page = parseInt(req.query.page) || 1;
+    const limit = 5;
+    const skip = (page - 1) * limit;
+
+    const productReviews = await Review.find({ product: product._id, status: true })
+        .populate('user', 'firstName lastName avatar')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+    const totalPages = Math.ceil(totalReviewCount / limit);
+    let pages = [];
+    for (let i = 1; i <= totalPages; i++) {
+        pages.push({
+            page: i,
+            isCurrent: i === page
+        });
+    }
+
+
     // Kiểm tra variants trước khi reduce để tránh lỗi nếu variants rỗng
     productObj.totalQuantity = productObj.variants ? productObj.variants.reduce((sum, item) => sum + item.quantity, 0) : 0;
 
@@ -102,6 +143,12 @@ router.get('/product-detail/:id', async function (req, res, next) {
       title: 'Detail',
       product: productObj,
       relatedProducts: relatedProducts,
+      reviews: productReviews,
+      avgRating: avgRating,
+      reviewCount: totalReviewCount,
+      currentPage: page,
+      totalPages: totalPages,
+      pages: pages,
       activePage: 'jewelry'
     });
   } catch (err) {
@@ -110,8 +157,60 @@ router.get('/product-detail/:id', async function (req, res, next) {
 });
 
 
-router.get('/about', function(req, res, next) {
-  res.render('home/about', { title: 'About', activePage: 'about' });
+router.get('/about', async function(req, res, next) {
+  try {
+    const reviews = await Review.find({ status: true })
+      .populate('user', 'firstName lastName avatar')
+      .populate('product', 'name')
+      .sort({ createdAt: -1 })
+      .limit(6);
+    res.render('home/about', { 
+      title: 'About', 
+      activePage: 'about',
+      reviews: reviews.map(r => r.toObject())
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/reviews', async function(req, res, next) {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = 10;
+    const skip = (page - 1) * limit;
+
+    const query = { status: true };
+    const totalReviews = await Review.countDocuments(query);
+    const totalPages = Math.ceil(totalReviews / limit);
+
+    const reviews = await Review.find(query)
+      .populate('user', 'firstName lastName avatar')
+      .populate('product', 'name')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const pages = [];
+    for(let i=1; i<=totalPages; i++) {
+        pages.push({ number: i, isCurrent: i === page });
+    }
+
+    res.render('home/reviews', { 
+      title: 'Tất cả đánh giá', 
+      activePage: 'home',
+      reviews: reviews,
+      pages: pages,
+      hasPagination: totalPages > 1,
+      hasPrevPage: page > 1,
+      hasNextPage: page < totalPages,
+      prevPage: page - 1,
+      nextPage: page + 1
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.get('/contact', function(req, res, next) {
@@ -147,7 +246,7 @@ router.get('/my-orders/:id', async function(req, res, next) {
     const order = await Order.findOne({
       _id: req.params.id,
       user: req.user._id
-    });
+    }).populate('couponUsed');
 
     if (!order) {
       req.flash('error_message', 'Cannot find your order.');
@@ -160,10 +259,17 @@ router.get('/my-orders/:id', async function(req, res, next) {
     const plainOrder = order.toObject();
     plainOrder.isFullyReviewed = isFullyReviewed;
 
-    plainOrder.items = plainOrder.items.map(item => ({
-      ...item,
-      subtotal: item.price_at_purchase * item.quantity
-    }));
+    let subtotal = 0;
+    plainOrder.items = plainOrder.items.map(item => {
+      const itemTotal = item.price_at_purchase * item.quantity;
+      subtotal += itemTotal;
+      return {
+        ...item,
+        subtotal: itemTotal
+      };
+    });
+    plainOrder.subtotal = subtotal;
+    plainOrder.discountAmount = Math.max(0, subtotal - plainOrder.totalPrice);
 
     plainOrder.isPaidStep = ['Paid', 'Shipping', 'Completed'].includes(order.status);
     plainOrder.isShippingStep = ['Shipping', 'Completed'].includes(order.status);
@@ -213,7 +319,7 @@ router.get('/order-track/:id', async function (req, res, next) {
 
     plainOrder.items = plainOrder.items.map(item => ({
       ...item,
-      subtotal: item.price_at_purchase * item.quantity
+      subtotal: item.salePrice_at_purchase * item.quantity
     }));
 
     res.render('home/order-track', {
@@ -251,59 +357,108 @@ router.post('/cancel-order/:id', async function(req, res, next) {
 router.get('/jewelry', async function(req, res, next) {
   try {
     const categoryFilter = req.query.cat;
-    let filter = { 'variants.quantity': { $gt: 0 } };
+    const brandFilter = req.query.brand;
+    const materialFilter = req.query.material;
+    const priceFilter = req.query.price;
+    const keyword = req.query.keyword;
+    const colParam = req.query.col;
+    
+    let filter = { 'variants.quantity': { $gt: 0 }, status: true };
+
+    if (keyword) {
+      filter.$or = [
+        { name: { $regex: keyword, $options: 'i' } },
+        { description: { $regex: keyword, $options: 'i' } }
+      ];
+    }
+
     if (categoryFilter) {
-      const category = await Category.findOne({
-        name: {
-          $regex: new RegExp(categoryFilter, "i")
-        }
-      });
+      const category = await Category.findOne({ name: new RegExp('^' + categoryFilter + '$', "i") });
       if (category) filter.category = category._id;
     }
 
-    const products = await Product.find(filter).populate('category');
-    let wishlistProductIds = [];
-    if (req.user) {
-      const wishlist = await Wishlist.find({ user: req.user._id });
-      wishlistProductIds = wishlist.map(w => w.product.toString());
+    if (brandFilter) {
+      const brandsQuery = Array.isArray(brandFilter) ? brandFilter : [brandFilter];
+      filter.brand = { $in: brandsQuery };
     }
-    res.render('home/index', {
-      plainProduct: products.map(p => {
-        const pObj = p.toObject();
-        pObj.inWishlist = wishlistProductIds.includes(pObj._id.toString());
-        return pObj;
-      }),
-      activePage: 'jewelry',
-      categoryFilter: categoryFilter
-    });
-  } catch (err) {
-    next(err);
-  }
-});
 
-router.get('/collections', async function(req, res, next) {
-  try {
-    const colParam = req.query.col;
-    let filter = { 'variants.quantity': { $gt: 0 } };
+    if (materialFilter) {
+      const materialsQuery = Array.isArray(materialFilter) ? materialFilter : [materialFilter];
+      filter.material = { $in: materialsQuery };
+    }
+
+    if (priceFilter) {
+      const [minStr, maxStr] = priceFilter.split('-');
+      if (minStr && maxStr) {
+        filter.salePrice = { $gte: Number(minStr), $lte: Number(maxStr) };
+      }
+    }
+
     let query = Product.find(filter).populate('category');
+
     if (colParam === 'new') query = query.sort({ createdAt: -1 });
     else if (colParam === 'bestseller') query = query.sort({ sold: -1 });
-    else if (colParam === 'sale') query = query.sort({ price: 1 });
+    else if (colParam === 'sale') query = query.sort({ salePrice: 1 });
 
-    const products = await query.exec();
+    const page = parseInt(req.query.page) || 1;
+    const limit = 12;
+    const skip = (page - 1) * limit;
+
+    const totalProducts = await Product.countDocuments(filter);
+    const products = await query.skip(skip).limit(limit).exec();
+    
+    const totalPages = Math.ceil(totalProducts / limit);
+    let pages = [];
+    for (let i = 1; i <= totalPages; i++) {
+        pages.push({
+            page: i,
+            isCurrent: i === page
+        });
+    }
+
+    const queryObj = {...req.query};
+    delete queryObj.page;
+    const queryString = new URLSearchParams(queryObj).toString();
+    const queryPrefix = queryString ? `&${queryString}` : '';
+    
+    const queryObjNoCol = {...queryObj};
+    delete queryObjNoCol.col;
+    const queryStringNoCol = new URLSearchParams(queryObjNoCol).toString();
+    const queryPrefixNoCol = queryStringNoCol ? `&${queryStringNoCol}` : '';
+
     let wishlistProductIds = [];
     if (req.user) {
       const wishlist = await Wishlist.find({ user: req.user._id });
       wishlistProductIds = wishlist.map(w => w.product.toString());
     }
+
+    const allCategories = await Category.find({ status: true });
+    const allBrands = await Brand.find({ status: true });
+    const rawMaterials = await Product.distinct("material");
+    const allMaterials = rawMaterials.filter(m => m);
+
     res.render('home/index', {
       plainProduct: products.map(p => {
         const pObj = p.toObject();
         pObj.inWishlist = wishlistProductIds.includes(pObj._id.toString());
         return pObj;
       }),
-      activePage: 'collections',
-      colParam: colParam
+      categories: allCategories.map(c => c.toObject()),
+      brands: allBrands.map(b => b.toObject()),
+      materials: allMaterials,
+      activePage: 'jewelry',
+      categoryFilter: categoryFilter,
+      brandFilter: brandFilter ? (Array.isArray(brandFilter) ? brandFilter : [brandFilter]) : [],
+      materialFilter: materialFilter ? (Array.isArray(materialFilter) ? materialFilter : [materialFilter]) : [],
+      priceFilter: priceFilter,
+      keyword: keyword,
+      colParam: colParam,
+      currentPage: page,
+      totalPages: totalPages,
+      pages: pages,
+      queryPrefix: queryPrefix,
+      queryPrefixNoCol: queryPrefixNoCol,
+      isHome: false
     });
   } catch (err) {
     next(err);
@@ -311,34 +466,6 @@ router.get('/collections', async function(req, res, next) {
 });
 
 
-router.get('/search', async function(req, res, next) {
-  try {
-    const keyword = req.query.keyword;
-    const products = await Product.find({
-      'variants.quantity': { $gt: 0 },
-      $or: [
-        { name: { $regex: keyword, $options: 'i' } },
-        { description: { $regex: keyword, $options: 'i' } }
-      ]
-    }).populate('category');
-
-    let wishlistProductIds = [];
-    if (req.user) {
-      const wishlist = await Wishlist.find({ user: req.user._id });
-      wishlistProductIds = wishlist.map(w => w.product.toString());
-    }
-    res.render('home/index', {
-      plainProduct: products.map(p => {
-        const pObj = p.toObject();
-        pObj.inWishlist = wishlistProductIds.includes(pObj._id.toString());
-        return pObj;
-      }),
-      keyword: keyword
-    });
-  } catch (err) {
-    next(err);
-  }
-});
 
 router.get('/wishlist', async function(req, res, next){
   try {
@@ -354,6 +481,8 @@ router.get('/wishlist/add/:id', async function(req, res, next){
     const existingWishlist = await Wishlist.findOne({ user: req.user._id, product: req.params.id });
     if(!existingWishlist){
       await new Wishlist({ user: req.user._id, product: req.params.id }).save();
+    } else {
+      await Wishlist.deleteOne({ _id: existingWishlist._id });
     }
     res.redirect('back');
   } catch (err) { next(err); }
@@ -366,83 +495,72 @@ router.get('/wishlist/remove/:id', async function(req, res, next){
   } catch (err) { next(err); }
 });
 
-router.get('/payment/success', async function(req, res) {
-  try {
-    const {
-      orderCode, status
-    } = req.query;
-    if (
-        status !== 'PAID' || !orderCode
-    ) {
-      req.flash(
-          'error_message', 'Payment failed.'
-      );
-      return res.redirect(
-          '/my-orders'
-      );
-    }
-    const order = await Order.findOne({
-          payosOrderCode:
-              Number(orderCode)
-        });
-    if (!order) {
-      req.flash(
-          'error_message',
-          'Order not found.'
-      );
-      return res.redirect(
-          '/my-orders'
-      );
-    }
-    if (
-        order.status !== 'PendingPayment' ||
-        order.paymentStatus !== 'Pending'
-    ) {
-      return res.redirect(
-          '/my-orders'
-      );
-    }
-    if (
-        order.paymentStatus === 'Paid'
-    ) {
-      return res.redirect(
-          '/my-orders/' +
-          order._id
-      );
-    }
-    order.status = 'Paid';
-    order.paymentStatus = 'Paid';
-    order.paidAt = new Date();
+async function processSuccessfulPayment(order) {
+  const updatedOrder = await Order.findOneAndUpdate(
+    {
+      _id: order._id,
+      paymentStatus: { $ne: 'Paid' },
+      status: { $ne: 'Paid' }
+    },
+    {
+      $set: {
+        status: 'Paid',
+        paymentStatus: 'Paid',
+        paidAt: new Date()
+      }
+    },
+    { new: true }
+  );
 
-    await order.save();
+  if (!updatedOrder) {
+    return { alreadyProcessed: true };
+  }
 
-    if (order.couponUsed) {
-      const coupon = await Coupon.findById(order.couponUsed);
-
-      if (
-          coupon &&
-          !coupon.usedBy.some(
-              id => id.toString() === order.user.toString()
-          )
-      ) {
-        coupon.usedBy.push(order.user);
+  if (updatedOrder.couponUsed) {
+    const coupon = await Coupon.findById(updatedOrder.couponUsed);
+    if (coupon && !coupon.usedBy.some(id => id.toString() === updatedOrder.user.toString())) {
+      if (coupon.usedCount < coupon.usageLimit) {
+        coupon.usedBy.push(updatedOrder.user);
         coupon.usedCount++;
         await coupon.save();
       }
     }
+  }
 
-    const user = await User.findById(order.user);
+  const user = await User.findById(updatedOrder.user);
+  if (user) {
+    await sendOrderPaidEmail(updatedOrder, user);
+  }
 
-    if (user) {
-      await sendOrderPaidEmail(order, user);
+  return { success: true };
+}
+
+router.get('/payment/success', async function(req, res) {
+  try {
+    const { orderCode, status } = req.query;
+    if (status !== 'PAID' || !orderCode) {
+      req.flash('error_message', 'Payment failed.');
+      return res.redirect('/my-orders');
     }
-    req.flash(
-        'success_message',
-        'Payment successful.'
-    );
-    return res.redirect(
-        '/my-orders/' + order._id
-    );
+    const order = await Order.findOne({ payosOrderCode: Number(orderCode) });
+    if (!order) {
+      req.flash('error_message', 'Order not found.');
+      return res.redirect('/my-orders');
+    }
+    
+    if (order.status === 'Paid' || order.paymentStatus === 'Paid') {
+      req.flash('success_message', 'Payment successful.');
+      return res.redirect('/my-orders/' + order._id);
+    }
+    
+    if (order.status !== 'PendingPayment' || order.paymentStatus !== 'Pending') {
+      return res.redirect('/my-orders');
+    }
+
+    await processSuccessfulPayment(order);
+
+    req.flash('success_message', 'Payment successful.');
+    return res.redirect('/my-orders/' + order._id);
   } catch (err) {
     console.error(
         'PAYMENT SUCCESS ERROR:',
@@ -500,6 +618,30 @@ router.get('/payment/cancel', async function(req, res) {
         err
     );
     return res.redirect('/my-orders');
+  }
+});
+
+router.post('/payment/webhook', async (req, res) => {
+  try {
+    const webhookData = payos.verifyPaymentWebhookData(req.body);
+    console.log('[PayOS Webhook]', webhookData.orderCode, webhookData.code);
+    
+    if (webhookData.code === "00") {
+      const order = await Order.findOne({ payosOrderCode: Number(webhookData.orderCode) });
+      if (!order) {
+        return res.status(200).json({ success: true, message: 'Order not found, skipping' });
+      }
+
+      const result = await processSuccessfulPayment(order);
+      if (result.alreadyProcessed) {
+         return res.status(200).json({ success: true, message: 'Already processed' });
+      }
+    }
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('[PayOS Webhook Error]', err);
+    return res.status(400).json({ success: false, error: 'Invalid webhook data' });
   }
 });
 

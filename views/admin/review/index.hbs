@@ -86,8 +86,9 @@
                             <th class="pl-4">Tên sản phẩm</th>
                             <th>Khách hàng</th>
                             <th>Đánh giá</th>
-                            <th style="width: 40%;">Bình luận</th>
+                            <th style="width: 30%;">Bình luận</th>
                             <th>Ngày tạo</th>
+                            <th class="text-center">Trạng thái</th>
                             <th class="text-right pr-4">Thao tác</th>
                         </tr>
                     </thead>
@@ -136,16 +137,37 @@
                                     </p>
                                 </td>
                                 <td class="text-muted">{{formatDate createdAt}}</td>
-                                <td class="text-right pr-4">
+                                <td class="text-center">
+                                    {{#if status}}
+                                        <span class="badge badge-success">Hiển thị</span>
+                                    {{else}}
+                                        <span class="badge badge-secondary">Đã ẩn</span>
+                                    {{/if}}
+                                </td>
+                                <td class="text-right pr-4 text-nowrap">
                                     {{#if canViewReviews}}
+                                        <form action="/admin/review/{{_id}}/toggle"
+                                              method="POST"
+                                              style="display:inline;"
+                                              class="mr-1">
+                                            <button type="submit"
+                                                    class="btn btn-sm {{#if status}}btn-warning text-white{{else}}btn-success{{/if}}"
+                                                    title="{{#if status}}Ẩn đánh giá{{else}}Hiện đánh giá{{/if}}">
+                                                {{#if status}}
+                                                    <i class="bi bi-eye-slash-fill mr-1"></i> Ẩn
+                                                {{else}}
+                                                    <i class="bi bi-eye-fill mr-1"></i> Hiện
+                                                {{/if}}
+                                            </button>
+                                        </form>
                                         <form action="/admin/review/{{_id}}?_method=DELETE"
                                               method="POST"
                                               onsubmit="return confirm('Xác nhận xóa đánh giá này?')"
                                               style="display:inline;">
                                             <button type="submit"
-                                                    class="btn btn-link p-0 text-danger"
+                                                    class="btn btn-sm btn-danger"
                                                     title="Xóa đánh giá">
-                                                <i class="bi bi-trash3" style="font-size:1.1rem;"></i>
+                                                <i class="bi bi-trash3 mr-1"></i> Xóa
                                             </button>
                                         </form>
                                     {{else}}

@@ -166,10 +166,10 @@ router.post('/edit/:id', async function (req, res, next) {
     }
 });
 
-router.get('/:id', async function (req, res, next) {
+router.post('/delete/:id', async function (req, res, next) {
     try {
         await User.findByIdAndDelete(req.params.id);
-        res.redirect('/users');
+        res.redirect('back');
     } catch (err) {
         console.error("Error deleting user from the system:", err);
         next(err);

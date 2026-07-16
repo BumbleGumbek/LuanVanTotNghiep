@@ -181,13 +181,14 @@ router.post('/', (req, res, next) => {
             } catch (mergeErr) {
                 console.error("Error", mergeErr);
             }
-            if (
-                ['admin', 'store_manager', 'warehouse'].includes(user.role)
-            ) {
+            if (['admin', 'store_manager'].includes(user.role)) {
                 return res.redirect('/admin');
             }
-            if (user.role === 'supplier') {
-                return res.redirect('/supplier/import-request');
+            if (user.role === 'warehouse') {
+                return res.redirect('/admin/inventory/overview');
+            }
+            if (user.role === "supplier") {
+                return res.redirect("/supplier/request-for-quotation");
             }
             if (oldUrl) {
                 delete req.session.oldUrl;

@@ -1,17 +1,17 @@
 <!-- Shopping Cart Section Begin -->
 <section class="shopping-cart spad">
     <div class="container">
-        <form action="/update-cart" method="POST">
             <div class="row">
                 <div class="col-lg-8">
-                    <div class="shopping__cart__table">
-                        <table>
+                    <form action="/update-cart" method="POST">
+                    <div class="shopping__cart__table table-responsive">
+                        <table class="table">
                             <thead>
-                            <tr>
+                            <tr class="text-nowrap">
                                 <th>Trang sức</th>
                                 <th>Số lượng</th>
                                 <th>Thành tiền</th>
-                                <th>Xóa</th>
+                                <th></th>
                             </tr>
                             </thead>
                             <tbody>
@@ -24,9 +24,10 @@
                                         </div>
                                         <div class="product__cart__item__text">
                                             <h6>{{name}}</h6>
-                                            <p style="margin-bottom: 0; color: #b7b7b7; font-size: 14px;">Kích cỡ: <span style="color: #111; font-weight: 600;">{{size}}</span></p>
+                                            <p style="margin-bottom: 0; color: #04334c; font-size: 14px;">Kích cỡ :
+                                                <span style="color: #04334c; font-weight: 600;"> {{size}}</span></p>
                                             <h5>
-                                                {{formatCurrency price}} VND
+                                                {{formatCurrency salePrice}} ₫
                                             </h5>
                                         </div>
                                     </td>
@@ -39,7 +40,7 @@
                                         </div>
                                     </td>
                                     <td><h5 style="margin-bottom: 0; color: #b7b7b7; font-size: 16px;">
-                                        <span style="color: #111; font-weight: 600;">{{formatCurrency this.total}} VND</h5></td>
+                                        <span style="color: #111; font-weight: 600;">{{formatCurrency this.total}} ₫</h5></td>
                                     <td class="cart__close">
                                         <a href="/remove-cart/{{this.product_id}}?size={{this.size}}">
                                             <span class="icon_close"></span>
@@ -51,7 +52,7 @@
                         </table>
                     </div>
                     <div class="row">
-                        <div class="col-lg-6 col-md-6 col-sm-6">
+                        <div class="col-lg-6 col-md-6 col-sm-6 mb-3 mb-sm-0">
                             <div class="continue__btn">
                                 <a href="/">
                                     Tiếp tục mua sắm
@@ -65,8 +66,25 @@
 
                         </div>
                     </div>
+                    </form>
                 </div>
                 <div class="col-lg-4">
+                    <div class="cart__discount mb-4">
+                        <h6>Mã giảm giá</h6>
+                        {{#if appliedCoupon}}
+                            <form action="/remove-coupon" method="POST" class="cart__discount__applied-form">
+                                <div class="cart__discount__applied">
+                                    <strong>{{appliedCoupon.code}}</strong>
+                                    <button type="submit">Xóa</button>
+                                </div>
+                            </form>
+                        {{else}}
+                            <form action="/apply-coupon" method="POST">
+                                <input type="text" name="couponCode" placeholder="Nhập mã giảm giá">
+                                <button type="submit">Áp dụng</button>
+                            </form>
+                        {{/if}}
+                    </div>
                     <div class="cart__total">
                         <h6>Tóm tắt giỏ hàng</h6>
                         <ul>
@@ -75,8 +93,20 @@
                                 <span>{{totalQty}}</span>
                             </li>
                             <li>
-                                Tổng cộng tiền:
-                                <span>{{formatCurrency totalPrice}} VND</span>
+                                Tạm tính:
+                                <span>{{formatCurrency totalPrice}} ₫</span>
+                            </li>
+                            <li>
+                                Mã giảm:
+                                <span>{{#if appliedCoupon}}{{appliedCoupon.code}}{{else}}Không áp dụng{{/if}}</span>
+                            </li>
+                            <li>
+                                Giảm giá:
+                                <span>{{formatCurrency discountValue}} ₫</span>
+                            </li>
+                            <li>
+                                Tổng thanh toán:
+                                <span>{{formatCurrency finalPrice}} ₫</span>
                             </li>
                         </ul>
                         <a href="/checkout" class="primary-btn">
@@ -85,7 +115,6 @@
                     </div>
                 </div>
             </div>
-        </form>
     </div>
 </section>
 <!-- Shopping Cart Section End -->

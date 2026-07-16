@@ -1,6 +1,406 @@
-<div class="card shadow">
-    <div class="card-body">
-        <h5 class="card-title">Báo cáo tồn kho</h5>
-        <p class="card-text">Nơi hiển thị các bộ lọc và xuất báo cáo tồn kho.</p>
+<div class="d-none d-print-block mb-4 text-center">
+    <div class="row align-items-center">
+        <div class="col-3">
+            <img src="/img/logo.jpg" alt="Logo" style="max-width: 100px; filter: grayscale(100%);">
+        </div>
+        <div class="col-9 text-left">
+            <h4 class="mb-0 font-weight-bold">CỬA HÀNG TRANG SỨC LUNA JEWELRY</h4>
+            <small>Điện thoại: 0909 295 910 - Hệ thống bán lẻ trang sức thanh lịch</small>
+        </div>
+    </div>
+    <hr style="border-top: 2px solid #000;">
+    <h2 class="mt-4 font-weight-bold text-uppercase">BÁO CÁO TỒN KHO</h2>
+    <p class="font-italic text-center">
+        Ngày lập báo cáo: <span id="printDate"></span><br>
+        Người lập: {{user.firstName}} {{user.lastName}}
+    </p>
+    <script>
+        document.getElementById('printDate').innerText = new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN');
+    </script>
+</div>
+
+<div class="container-fluid">
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h2 class="h5 page-title">BÁO CÁO TỒN KHO</h2>
+        </div>
+        <div class="col-auto d-print-none">
+            <button type="button" class="btn btn-danger mr-2" onclick="window.print()">
+                <span class="fe fe-printer fe-16 mr-2"></span>In báo cáo
+            </button>
+            <button type="button" class="btn btn-success" onclick="exportToExcel()">
+                <span class="fe fe-download fe-16 mr-2"></span>Xuất Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card shadow mb-4 d-print-none">
+        <div class="card-body">
+            <form method="GET" action="/admin/inventory/report" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="startDate" class="mr-2">Từ ngày:</label>
+                    <input type="date" class="form-control" id="startDate" name="startDate" value="{{startDate}}">
+                </div>
+                <div class="form-group mr-3">
+                    <label for="endDate" class="mr-2">Đến ngày:</label>
+                    <input type="date" class="form-control" id="endDate" name="endDate" value="{{endDate}}">
+                </div>
+                <div class="form-group mr-3">
+                    <label for="category" class="mr-2">Danh mục:</label>
+                    <select class="form-control custom-select" name="category" id="category">
+                        <option value="">Tất cả</option>
+                        {{#each categories}}
+                            <option value="{{this._id}}" {{#if (eq ../category this._id.toString)}}selected{{/if}}>{{this.name}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="form-group mr-3 mt-2 mt-md-0">
+                    <label for="brand" class="mr-2">Thương hiệu:</label>
+                    <select class="form-control custom-select" name="brand" id="brand">
+                        <option value="">Tất cả</option>
+                        {{#each brands}}
+                            <option value="{{this._id}}" {{#if (eq ../brand this._id.toString)}}selected{{/if}}>{{this.name}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="form-group mr-3 mt-2 mt-md-0">
+                    <label for="stockStatus" class="mr-2">Trạng thái:</label>
+                    <select class="form-control custom-select" name="stockStatus" id="stockStatus">
+                        <option value="all" {{#if (eq stockStatus 'all')}}selected{{/if}}>Tất cả</option>
+                        <option value="in_stock" {{#if (eq stockStatus 'in_stock')}}selected{{/if}}>Còn hàng</option>
+                        <option value="low_stock" {{#if (eq stockStatus 'low_stock')}}selected{{/if}}>Sắp hết</option>
+                        <option value="out_of_stock" {{#if (eq stockStatus 'out_of_stock')}}selected{{/if}}>Hết hàng</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary mt-2 mt-xl-0">Lọc</button>
+                <a href="/admin/inventory/report" class="btn btn-secondary ml-2 mt-2 mt-xl-0">Đặt lại</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- KPI Widgets (Hidden in Print) -->
+    <div class="row mb-4 d-print-none">
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center py-4">
+                    <p class="mb-1 small text-muted">Tổng số sản phẩm</p>
+                    <span class="h3 text-primary">{{totalProducts}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center py-4">
+                    <p class="mb-1 small text-muted">Tổng số lượng tồn</p>
+                    <span class="h3 text-info">{{totalStockQty}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center py-4">
+                    <p class="mb-1 small text-muted">Giá trị tồn kho</p>
+                    <span class="h3 text-success">{{formatCurrency totalInventoryValue}} ₫</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center py-4">
+                    <p class="mb-1 small text-muted">Sản phẩm sắp hết</p>
+                    <span class="h3 text-danger">{{lowStockProductsCount}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print KPI Table (Visible only in Print) -->
+    <div class="d-none d-print-block mb-4">
+        <table style="width: 100%; border: none !important; margin-bottom: 20px;">
+            <tbody>
+                <tr>
+                    <td style="padding: 6px 0; border: none !important; width: 50%;"><strong>Tổng sản phẩm:</strong></td>
+                    <td style="padding: 6px 0; text-align: left; border: none !important; width: 50%;">{{totalProducts}}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 6px 0; border: none !important;"><strong>Tổng số lượng tồn:</strong></td>
+                    <td style="padding: 6px 0; text-align: left; border: none !important;">{{totalStockQty}}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 6px 0; border: none !important;"><strong>Tổng giá trị tồn kho:</strong></td>
+                    <td style="padding: 6px 0; text-align: left; border: none !important;">{{formatCurrency totalInventoryValue}} đ</td>
+                </tr>
+                <tr>
+                    <td style="padding: 6px 0; border: none !important;"><strong>Sản phẩm sắp hết:</strong></td>
+                    <td style="padding: 6px 0; text-align: left; border: none !important;">{{lowStockProductsCount}}</td>
+                </tr>
+            </tbody>
+        </table>
+        <hr style="border-top: 2px solid #000; margin: 20px 0;">
+    </div>
+
+    <!-- Chart -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow h-100">
+                <div class="card-header">
+                    <strong class="card-title">Số lượng tồn theo danh mục</strong>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow h-100">
+                <div class="card-header">
+                    <strong class="card-title">Top 10 sản phẩm tồn nhiều nhất</strong>
+                </div>
+                <div class="card-body">
+                    <canvas id="top10Chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card shadow">
+        <div class="card-header">
+            <strong class="card-title">Chi tiết hàng tồn kho</strong>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>SKU</th>
+                            <th class="d-print-none">Ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th>Thương hiệu</th>
+                            <th>Size</th>
+                            <th class="text-center">Số lượng tồn</th>
+                            <th class="text-right">Giá nhập</th>
+                            <th class="text-right">Giá bán</th>
+                            <th class="text-right">Giá trị tồn</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each reportData}}
+                            <tr>
+                                <td>{{add @index 1}}</td>
+                                <td>{{this.sku}}</td>
+                                <td class="d-print-none"><img src="{{this.image}}" width="40" height="40" style="object-fit: cover; border-radius: 4px;"></td>
+                                <td>{{this.name}}</td>
+                                <td>{{this.categoryName}}</td>
+                                <td>{{this.brandName}}</td>
+                                <td>{{this.size}}</td>
+                                <td class="text-center">{{this.stockQty}}</td>
+                                <td class="text-right">{{#if (eq this.importPrice 'N/A')}}N/A{{else}}{{formatCurrency this.importPrice}} ₫{{/if}}</td>
+                                <td class="text-right">{{formatCurrency this.retailPrice}} ₫</td>
+                                <td class="text-right text-success font-weight-bold">{{formatCurrency this.inventoryValue}} ₫</td>
+                                <td class="text-center"><span class="badge badge-{{this.badge}}">{{this.status}}</span></td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                    <tfoot>
+                        <tr class="font-weight-bold text-danger bg-light">
+                            <td colspan="6" class="text-right d-print-none">TỔNG CỘNG</td>
+                            <td colspan="5" class="text-right d-none d-print-table-cell">TỔNG CỘNG</td>
+                            <td class="text-center">{{totalStockQty}}</td>
+                            <td colspan="2"></td>
+                            <td class="text-right">{{formatCurrency totalInventoryValue}} ₫</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Footer Signatures -->
+    <div class="d-none d-print-block mt-5 pt-4">
+        <div class="row text-right mb-2" style="color: #000; font-family: 'Times New Roman', Times, serif; margin-right: 50px;">
+            <div class="col-12">
+                <i>Ngày .... tháng .... năm ....</i>
+            </div>
+        </div>
+        <div class="row text-center" style="color: #000; font-family: 'Times New Roman', Times, serif;">
+            <div class="col-6">
+                <strong>Người lập biểu</strong><br>
+                <i style="font-size: 14px;">(Ký, ghi rõ họ tên)</i>
+            </div>
+            <div class="col-6">
+                <strong>Store Manager</strong><br>
+                <i style="font-size: 14px;">(Ký, ghi rõ họ tên)</i>
+            </div>
+        </div>
     </div>
 </div>
+
+<!-- Print CSS -->
+<style>
+@media print {
+    .d-print-none, nav, .navbar, .sidebar, .main-sidebar, .main-navbar, .sidebar-left, .topnav {
+        display: none !important;
+    }
+    body {
+        background-color: #fff !important;
+        color: #000 !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .card-header {
+        background-color: #fff !important;
+        padding: 0 !important;
+        border-bottom: 2px solid #000 !important;
+        margin-bottom: 10px !important;
+    }
+    .card-title {
+        font-size: 18px !important;
+        color: #000 !important;
+    }
+    canvas {
+        max-width: 100% !important;
+        page-break-inside: avoid;
+    }
+    table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+    .table th, .table td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        padding: 4px !important;
+        font-size: 12px !important;
+        background-color: transparent !important;
+    }
+    .h5.page-title {
+        display: none !important;
+    }
+    .row {
+        page-break-inside: avoid;
+    }
+    img {
+        max-width: 40px !important;
+        max-height: 40px !important;
+    }
+    .badge {
+        border: none !important;
+        color: #000 !important;
+        background: transparent !important;
+        font-weight: normal !important;
+        padding: 0 !important;
+    }
+    .text-success, .text-danger, .text-info, .text-primary, .text-warning {
+        color: #000 !important;
+    }
+}
+</style>
+
+<!-- Chart.js and SheetJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    let categoryChartInst;
+    let top10ChartInst;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const catData = {{{catChartJSON}}};
+        const top10Data = {{{top10ChartJSON}}};
+        
+        if (catData && catData.labels.length > 0) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            categoryChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: catData.labels,
+                    datasets: [{
+                        label: 'Số lượng tồn kho',
+                        data: catData.data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        if (top10Data && top10Data.labels.length > 0) {
+            const ctx2 = document.getElementById('top10Chart').getContext('2d');
+            top10ChartInst = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: top10Data.labels,
+                    datasets: [{
+                        label: 'Số lượng tồn kho',
+                        data: top10Data.data,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y', // Biểu đồ cột ngang cho dễ đọc tên dài
+                    scales: {
+                        x: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    window.addEventListener('beforeprint', () => {
+        if (categoryChartInst) {
+            categoryChartInst.data.datasets[0].backgroundColor = 'rgba(100, 100, 100, 0.8)';
+            categoryChartInst.data.datasets[0].borderColor = 'rgba(0, 0, 0, 1)';
+            categoryChartInst.update();
+        }
+        if (top10ChartInst) {
+            top10ChartInst.data.datasets[0].backgroundColor = 'rgba(150, 150, 150, 0.8)';
+            top10ChartInst.data.datasets[0].borderColor = 'rgba(0, 0, 0, 1)';
+            top10ChartInst.update();
+        }
+    });
+
+    window.addEventListener('afterprint', () => {
+        if (categoryChartInst) {
+            categoryChartInst.data.datasets[0].backgroundColor = 'rgba(54, 162, 235, 0.6)';
+            categoryChartInst.data.datasets[0].borderColor = 'rgba(54, 162, 235, 1)';
+            categoryChartInst.update();
+        }
+        if (top10ChartInst) {
+            top10ChartInst.data.datasets[0].backgroundColor = 'rgba(255, 99, 132, 0.6)';
+            top10ChartInst.data.datasets[0].borderColor = 'rgba(255, 99, 132, 1)';
+            top10ChartInst.update();
+        }
+    });
+
+    function exportToExcel() {
+        try {
+            var table = document.getElementById("inventoryTable");
+            var wb = XLSX.utils.table_to_book(table, {sheet: "Ton_Kho"});
+            var d = new Date();
+            var dateStr = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+            XLSX.writeFile(wb, "Bao_Cao_Ton_Kho_" + dateStr + ".xlsx");
+        } catch(e) {
+            alert("Thư viện xuất Excel chưa sẵn sàng hoặc có lỗi xảy ra.");
+            console.error(e);
+        }
+    }
+</script>

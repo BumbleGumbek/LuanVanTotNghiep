@@ -13,8 +13,8 @@ router.all('/*', function (req, res, next) {
 router.get('/', async function(req, res, next) {
     try {
         const reviews = await Review.find({})
-            .populate('user')
-            .populate('product')
+            .populate('user', 'firstName lastName email avatar')
+            .populate('product', 'name')
             .sort({ createdAt: -1 })
             .lean();
 
@@ -49,6 +49,7 @@ router.get('/', async function(req, res, next) {
             reviews,
             totalReviews,
             ratingStats,
+            canViewReviews: true,
             success_message: req.flash('success_message'),
             error_message: req.flash('error_message')
         });
@@ -68,6 +69,24 @@ router.delete('/:id', hasRole('admin'), async function(req, res, next) {
         await Review.deleteOne({ _id: req.params.id });
 
         req.flash('success_message', 'Review deleted successfully.');
+        res.redirect('/admin/review');
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.post('/:id/toggle', hasRole('admin'), async function(req, res, next) {
+    try {
+        const review = await Review.findById(req.params.id);
+        if (!review) {
+            req.flash('error_message', 'Review not found.');
+            return res.redirect('/admin/review');
+        }
+
+        review.status = !review.status;
+        await review.save();
+
+        req.flash('success_message', `Đánh giá đã được ${review.status ? 'hiện' : 'ẩn'}.`);
         res.redirect('/admin/review');
     } catch (err) {
         next(err);

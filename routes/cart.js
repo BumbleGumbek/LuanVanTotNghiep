@@ -15,18 +15,32 @@ router.use((req, res, next) => {
 
 router.get('/shopping-cart', async function(req, res, next){
     try {
-        const cartItems =
-            await getCartItems(req);
-        const {
-            totalPrice,
-            totalQty
-        } = calculateCartSummary(cartItems);
+        const cartItems = await getCartItems(req);
+        let { totalPrice, totalQty } = calculateCartSummary(cartItems);
+
+        let discountValue = 0;
+        let finalPrice = totalPrice;
+        let appliedCoupon = null;
+
+        if (req.session.coupon) {
+            const coupon = await Coupon.findOne({ code: req.session.coupon, status: true });
+            if (coupon && coupon.expiryDate >= new Date() && coupon.usedCount < coupon.usageLimit && totalPrice >= coupon.minOrderValue) {
+                appliedCoupon = coupon;
+                discountValue = coupon.discountValue;
+                finalPrice = Math.max(0, totalPrice - discountValue);
+            } else {
+                req.session.coupon = null;
+            }
+        }
 
         res.render('home/shopping-cart', {
             title: 'cart',
             product: cartItems,
             totalPrice,
-            totalQty
+            totalQty,
+            discountValue,
+            finalPrice,
+            appliedCoupon
         });
     } catch (error) {
         next(error);
@@ -80,17 +94,17 @@ router.post('/add-cart/:id', async function(req, res, next){
 
             if (existingProduct) {
                 existingProduct.quantity = (existingProduct.quantity + qty > variant.quantity) ? variant.quantity : existingProduct.quantity + qty;
-                existingProduct.total = existingProduct.quantity * product.price;
+                existingProduct.total = existingProduct.quantity * product.salePrice;
             } else {
                 qty = (qty > variant.quantity) ? variant.quantity : qty;
                 cart.push({
                     product_id: product._id.toString(),
                     name: product.name,
                     image: product.image,
-                    price: product.price,
+                    salePrice: product.salePrice,
                     quantity: qty,
                     size: size,
-                    total: product.price * qty
+                    total: product.salePrice * qty
                 });
             }
         }
@@ -100,10 +114,10 @@ router.post('/add-cart/:id', async function(req, res, next){
                 product_id: product._id.toString(),
                 name: product.name,
                 image: product.image,
-                price: product.price,
+                salePrice: product.salePrice,
                 quantity: qty,
                 size: size,
-                total: product.price * qty
+                total: product.salePrice * qty
             };
 
             if (!req.isAuthenticated()) {
@@ -199,7 +213,7 @@ router.post('/update-cart', async function(req, res, next){
                         const variant = product.variants.find(v => v.size == item.size);
                         if (variant) {
                             item.quantity = (newQty > variant.quantity) ? variant.quantity : newQty;
-                            item.total = item.price * item.quantity;
+                            item.total = item.salePrice * item.quantity;
                         }
                     }
                 }
@@ -209,6 +223,55 @@ router.post('/update-cart', async function(req, res, next){
     } catch (error) {
         next(error);
     }
+});
+
+router.post('/apply-coupon', async (req, res, next) => {
+    try {
+        const { couponCode } = req.body;
+        if (!couponCode || couponCode.trim() === '') {
+            req.flash('error_message', 'Vui lòng nhập mã giảm giá.');
+            return res.redirect('back');
+        }
+
+        const coupon = await Coupon.findOne({ code: couponCode.trim().toUpperCase(), status: true });
+        if (!coupon) {
+            req.flash('error_message', 'Mã giảm giá không tồn tại.');
+            return res.redirect('back');
+        }
+        if (coupon.expiryDate < new Date()) {
+            req.flash('error_message', 'Mã giảm giá đã hết hạn.');
+            return res.redirect('back');
+        }
+        if (coupon.usedCount >= coupon.usageLimit) {
+            req.flash('error_message', 'Mã giảm giá đã hết lượt sử dụng.');
+            return res.redirect('back');
+        }
+
+        let totalPrice = 0;
+        if (req.session.buyNowItem && req.headers.referer && req.headers.referer.includes('/checkout')) {
+            totalPrice = req.session.buyNowItem.total;
+        } else {
+            const cartItems = await getCartItems(req);
+            const summary = calculateCartSummary(cartItems);
+            totalPrice = summary.totalPrice;
+        }
+
+        if (totalPrice < coupon.minOrderValue) {
+            req.flash('error_message', `Đơn hàng chưa đạt giá trị tối thiểu ${coupon.minOrderValue.toLocaleString()} đ.`);
+            return res.redirect('back');
+        }
+
+        req.session.coupon = coupon.code;
+        req.flash('success_message', 'Áp dụng mã giảm giá thành công.');
+        res.redirect('back');
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.post('/remove-coupon', (req, res) => {
+    req.session.coupon = null;
+    res.redirect('back');
 });
 
 router.get('/checkout', async function(req, res, next){
@@ -231,7 +294,7 @@ router.get('/checkout', async function(req, res, next){
                 product_id: item.product_id,
                 name: item.name,
                 image: item.image,
-                price: item.price,
+                salePrice: item.salePrice,
                 quantity: item.quantity,
                 size: item.size,
                 total: item.total
@@ -247,11 +310,24 @@ router.get('/checkout', async function(req, res, next){
                 );
                 return res.redirect('/shopping-cart');
             }
-            const summary =
-                calculateCartSummary(cartItems);
-
+            const summary = calculateCartSummary(cartItems);
             totalPrice = summary.totalPrice;
             totalQty = summary.totalQty;
+        }
+
+        let discountValue = 0;
+        let finalPrice = totalPrice;
+        let appliedCoupon = null;
+
+        if (req.session.coupon) {
+            const coupon = await Coupon.findOne({ code: req.session.coupon, status: true });
+            if (coupon && coupon.expiryDate >= new Date() && coupon.usedCount < coupon.usageLimit && totalPrice >= coupon.minOrderValue) {
+                appliedCoupon = coupon;
+                discountValue = coupon.discountValue;
+                finalPrice = Math.max(0, totalPrice - discountValue);
+            } else {
+                req.session.coupon = null;
+            }
         }
 
         res.render('home/checkout', {
@@ -259,6 +335,9 @@ router.get('/checkout', async function(req, res, next){
             product: cartItems,
             totalPrice: totalPrice,
             totalQty: totalQty,
+            discountValue,
+            finalPrice,
+            appliedCoupon,
             activePage: 'checkout'
         });
 
@@ -269,7 +348,6 @@ router.get('/checkout', async function(req, res, next){
 
 router.post('/checkout', async function(req, res, next){
     if (!req.isAuthenticated()) {
-        console.log("CHECKPOINT 1");
         return res.status(401).redirect('/login');
     }
     try {
@@ -279,16 +357,11 @@ router.post('/checkout', async function(req, res, next){
             !receiverPhone ||
             !detailAddress
         ) {
-            console.log("LỖI 1");
-
             req.flash(
                 'error_message',
                 'Please fill in all required shipping fields.'
             );
 
-            console.log("LỖI 2");
-
-            console.log("CHECKPOINT 2");
             return res.redirect('/checkout');
         }
         let checkoutItems = [];
@@ -302,7 +375,7 @@ router.post('/checkout', async function(req, res, next){
                 product_id: item.product_id,
                 name: item.name,
                 image: item.image,
-                price: item.price,
+                salePrice: item.salePrice,
                 size: item.size,
                 quantity: item.quantity
             });
@@ -312,58 +385,90 @@ router.post('/checkout', async function(req, res, next){
             // Nếu không, đọc từ Giỏ hàng Database gốc
             const dbCart = await Cart.findOne({ user_id: req.user._id }).populate('items.product_id');
             if(!dbCart || !dbCart.items || dbCart.items.length <= 0) {
-                console.log("CHECKPOINT 3");
                 return res.redirect('/shopping-cart');
             }
-            dbCart.items.forEach(item => {
-                let p = item.product_id;
-                if (p) {
-                    totalPrice += (p.price * item.quantity);
-                    checkoutItems.push({
-                        product_id: p._id,
-                        name: p.name,
-                        image: p.image,
-                        price: p.price,
-                        size: item.size,
-                        quantity: item.quantity
-                    });
+            for (const item of dbCart.items) {
+
+                const p = item.product_id;
+
+                if (!p) {
+
+                    req.flash(
+                        "error_message",
+                        "One or more products in your cart are no longer available."
+                    );
+
+                    return res.redirect("/shopping-cart");
                 }
-            });
+
+                const variant = p.variants.find(
+                    v => v.size === item.size
+                );
+
+                if (!variant) {
+                    req.flash(
+                        "error_message",
+                        `${p.name} no longer has size ${item.size}.`
+                    );
+
+                    return res.redirect("/shopping-cart");
+                }
+
+                if (variant.quantity < item.quantity) {
+
+                    req.flash(
+                        "error_message",
+                        `"${p.name}" only has ${variant.quantity} item(s) left in stock.`
+                    );
+
+                    return res.redirect("/shopping-cart");
+                }
+
+                totalPrice += p.salePrice * item.quantity;
+
+                checkoutItems.push({
+                    product_id: p._id,
+                    name: p.name,
+                    image: p.image,
+                    salePrice: p.salePrice,
+                    size: item.size,
+                    quantity: item.quantity
+                });
+
+            }
         }
         let coupon = null;
-
-        if (couponCode && couponCode.trim() !== '') {
-
+        if (req.session.coupon) {
             coupon = await Coupon.findOne({
-                code: couponCode.trim().toUpperCase(),
+                code: req.session.coupon,
                 status: true
             });
 
             if (!coupon) {
+                req.session.coupon = null;
                 req.flash('error_message', 'Invalid coupon code.');
-                console.log("CHECKPOINT 4");
-                return res.redirect('/checkout');
+                return res.redirect('/shopping-cart');
             }
 
             if (coupon.expiryDate < new Date()) {
+                req.session.coupon = null;
                 req.flash('error_message', 'Coupon has expired.');
-                console.log("CHECKPOINT 5");
-                return res.redirect('/checkout');
+                return res.redirect('/shopping-cart');
             }
 
             if (coupon.usedCount >= coupon.usageLimit) {
+                req.session.coupon = null;
                 req.flash('error_message', 'Coupon usage limit reached.');
-                console.log("CHECKPOINT 6");
-                return res.redirect('/checkout');
+                return res.redirect('/shopping-cart');
             }
 
             if (totalPrice < coupon.minOrderValue) {
+                req.session.coupon = null;
                 req.flash(
                     'error_message',
                     `Minimum order value is ${coupon.minOrderValue.toLocaleString()} VND`
                 );
-                console.log("CHECKPOINT 7");
-                return res.redirect('/checkout');
+                return res.redirect('/shopping-cart');
             }
 
             totalPrice = Math.max(
@@ -371,7 +476,6 @@ router.post('/checkout', async function(req, res, next){
                 0
             );
         }
-        console.log(req.body);
         const existingOrder = await Order.findOne({
             user: req.user._id,
             status: 'PendingPayment',
@@ -403,8 +507,9 @@ router.post('/checkout', async function(req, res, next){
             await Cart.deleteOne({ user_id: req.user._id });
         }
 
+        req.session.coupon = null;
+
         req.flash('success_message', 'Your order has been placed successfully!');
-        console.log("CHECKPOINT SUCCESS");
         res.redirect('/payment/' + newOrder._id);
     } catch (error) {
         console.error("ERROR WHEN SAVING ORDERS TO MONGO:", error);
