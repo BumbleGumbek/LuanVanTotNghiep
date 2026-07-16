@@ -25,7 +25,7 @@ async function createOrder({
             name: item.name,
             image: item.image,
             size: item.size,
-            price_at_purchase: item.price,
+            price_at_purchase: item.salePrice,
             quantity: item.quantity
         })),
 

@@ -182,6 +182,7 @@ router.post('/update-status/:id', hasRole('admin', 'warehouse'), async function 
             return res.redirect('/admin/orders');
         }
         const newStatus = req.body.status;
+        const oldStatus = order.status;
         const statusFlow = {
             PendingPayment: ['Paid', 'Cancelled'],
             Paid: ['Shipping', 'Cancelled'],
@@ -218,7 +219,8 @@ router.post('/update-status/:id', hasRole('admin', 'warehouse'), async function 
         }
         if (newStatus === 'Cancelled') {
             order.paymentStatus = 'Failed';
-            if (order.status === 'Shipping') {
+
+            if (oldStatus === 'Shipping') {
                 for (const item of order.items) {
                     await Product.findOneAndUpdate(
                         {
@@ -262,17 +264,23 @@ router.post('/update-status/:id', hasRole('admin', 'warehouse'), async function 
 router.get('/invoice/:id', hasRole('admin', 'store_manager', 'warehouse'), async function (req, res, next) {
     try {
         const order = await Order.findById(req.params.id)
-            .populate('user');
+            .populate('user')
+            .populate('couponUsed');
         if (!order) {
             return res.status(404).send('Order not found');
         }
         const plainOrder = order.toObject();
-        plainOrder.items = plainOrder.items.map(item => ({
-            ...item,
-            subtotal:
-                item.price_at_purchase *
-                item.quantity
-        }));
+        let subtotal = 0;
+        plainOrder.items = plainOrder.items.map(item => {
+            const itemTotal = item.price_at_purchase * item.quantity;
+            subtotal += itemTotal;
+            return {
+                ...item,
+                subtotal: itemTotal
+            };
+        });
+        plainOrder.subtotal = subtotal;
+        plainOrder.discountAmount = Math.max(0, subtotal - plainOrder.totalPrice);
         res.render('admin/orders/invoice', {
             order: plainOrder,
             title: 'Invoice'

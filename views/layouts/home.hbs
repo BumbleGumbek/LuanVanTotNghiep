@@ -4,7 +4,7 @@
     <base href="/" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luna Jewelry - Trang sức cao cấp</title>
+    <title>Luna Jewelry - Trang sức thanh lịch</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -19,70 +19,6 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/product-detail.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        .cart-count {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            background: #ff0000;
-            color: #fff;
-            font-size: 10px;
-            font-weight: 700;
-            height: 18px;
-            width: 18px;
-            line-height: 18px;
-            text-align: center;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .header__top__right__cart a {
-            position: relative;
-        }
-        .heart-active {
-            color: #ff0000 !important;
-        }
-        .product__item__pic__hover {
-            position: absolute;
-            left: 0;
-            bottom: -50px;
-            width: 100%;
-            text-align: center;
-            -webkit-transition: all, 0.5s;
-            -o-transition: all, 0.5s;
-            transition: all, 0.5s;
-        }
-        .product__item:hover .product__item__pic__hover {
-            bottom: 20px;
-        }
-        .product__item__pic__hover li {
-            list-style: none;
-            display: inline-block;
-            margin-right: 6px;
-        }
-        .product__item__pic__hover li:last-child {
-            margin-right: 0;
-        }
-        .product__item__pic__hover li a {
-            font-size: 18px;
-            color: #111111;
-            height: 45px;
-            width: 45px;
-            line-height: 48px;
-            text-align: center;
-
-            display: block;
-            -webkit-transition: all, 0.3s;
-            -o-transition: all, 0.3s;
-            transition: all, 0.3s;
-        }
-        .product__item__pic__hover li a:hover {
-            background: #ff0000;
-            border-color: #ff0000;
-        }
-        .product__item__pic__hover li a:hover i {
-            color: #ffffff;
-        }
-    </style>
 </head>
 
 <body>
@@ -98,22 +34,11 @@
                     <div class="header__top__inner">
                         <div class="header__top__left">
                             <ul>
-                                <li>VND<span class="arrow_carrot-down"></span>
-                                    <ul>
-                                        <li>VND</li>
-                                        <li>USD</li>
-                                    </ul>
-                                </li>
-                                <li>ENG<span class="arrow_carrot-down" ></span>
-                                    <ul>
-                                        <li>VN</li>
-                                        <li>ENG</li>
-                                    </ul>
-                                </li>
+                                <li><a href="/contact"><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i> Vị trí cửa hàng</a></li>
                                 {{#if user}}
                                     <li>
                                         <a href="">
-                                            Xin chào, {{user.firstName}}
+                                            <i class="fa-regular fa-user" style="margin-right: 5px;"></i> Xin chào {{user.firstName}}
                                             <span class="arrow_carrot-down"></span>
                                         </a>
                                         <ul>
@@ -135,7 +60,7 @@
                                         </ul>
                                     </li>
                                 {{else}}
-                                    <li><a href="/login">Đăng nhập</a></li>
+                                    <li><a href="/login"><i class="fa-regular fa-user" style="margin-right: 5px;"></i> Đăng nhập</a></li>
                                 {{/if}}
                             </ul>
                         </div>
@@ -146,23 +71,28 @@
                         </div>
                         <div class="header__top__right">
                             <div class="header__search">
-                                <form action="/search" method="GET" class="header__search__form">
-                                    <input type="text" name="keyword" placeholder="Tìm kiếm trang sức...">
+                                <form action="/jewelry" method="GET" class="header__search__form">
+                                    <input type="text" name="keyword" placeholder="Tìm kiếm trang sức..." value="{{keyword}}">
+                                    {{#if categoryFilter}}<input type="hidden" name="cat" value="{{categoryFilter}}">{{/if}}
+                                    {{#if priceFilter}}<input type="hidden" name="price" value="{{priceFilter}}">{{/if}}
+                                    {{#if colParam}}<input type="hidden" name="col" value="{{colParam}}">{{/if}}
+                                    {{#each brandFilter}}<input type="hidden" name="brand" value="{{this}}">{{/each}}
+                                    {{#each materialFilter}}<input type="hidden" name="material" value="{{this}}">{{/each}}
                                     <button type="submit">
-                                        <img src="/img/icon/search.png" alt="">
+                                        <i class="fa-solid fa-magnifying-glass" style="font-size: 16px; color: #111111;"></i>
                                     </button>
                                 </form>
                             </div>
 
                             <div class="header__top__right__links">
                                 <a href="/wishlist">
-                                    <img src="/img/icon/heart.png" alt="">
+                                    <i class="fa-regular fa-heart" style="font-size: 16px; color: #111111;"></i>
                                 </a>
                             </div>
 
                             <div class="header__top__right__cart">
                                 <a href="/shopping-cart">
-                                    <img src="/img/icon/cart.png" alt="">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="width: 20px; height: 20px; fill: #111111;"><!--!Font Awesome Free v7.3.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M256 144L256 192L384 192L384 144C384 108.7 355.3 80 320 80C284.7 80 256 108.7 256 144zM208 240L144 240L144 448C144 474.5 165.5 496 192 496L448 496C474.5 496 496 474.5 496 448L496 240L432 240L432 296C432 309.3 421.3 320 408 320C394.7 320 384 309.3 384 296L384 240L256 240L256 296C256 309.3 245.3 320 232 320C218.7 320 208 309.3 208 296L208 240zM208 192L208 144C208 82.1 258.1 32 320 32C381.9 32 432 82.1 432 144L432 192L496 192C522.5 192 544 213.5 544 240L544 448C544 501 501 544 448 544L192 544C139 544 96 501 96 448L96 240C96 213.5 117.5 192 144 192L208 192z"/></svg>
                                     {{#if totalQty}}
                                         <span class="cart-count">{{totalQty}}</span>
                                     {{/if}}
@@ -170,7 +100,7 @@
                                 <div class="cart__price">
                                     Giỏ hàng:
                                     <span>
-                                        {{formatCurrency totalPrice}} VND
+                                        {{formatCurrency totalPrice}} ₫
                                     </span>
                                 </div>
                             </div>
@@ -228,6 +158,35 @@
         </div>
     </div>
 </header>
+
+<div style="position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
+    {{#if success_message}}
+        <div class="alert alert-success alert-dismissible fade show shadow" role="alert">
+            {{success_message}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    {{/if}}
+
+    {{#if error_message}}
+        <div class="alert alert-danger alert-dismissible fade show shadow" role="alert">
+            {{error_message}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    {{/if}}
+
+    {{#if error}}
+        <div class="alert alert-danger alert-dismissible fade show shadow" role="alert">
+            {{error}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    {{/if}}
+</div>
 
 {{{body}}}
 

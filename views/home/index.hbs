@@ -1,3 +1,4 @@
+{{#if isHome}}
 <!-- Hero Section Begin -->
 <section class="hero">
     <div class="hero__slider owl-carousel">
@@ -98,17 +99,101 @@
     </div>
 </div>
 <!-- Categories Section End -->
+{{/if}}
 
 <!-- Product Section Begin -->
 <section class="product spad">
     <div class="container">
-        <!-- Filter UI -->
-        <div class="row mb-4">
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="sidebar">
+                    <form action="/jewelry" method="GET" id="filterForm">
+                        {{#if keyword}}<input type="hidden" name="keyword" value="{{keyword}}">{{/if}}
+                        {{#if colParam}}<input type="hidden" name="col" value="{{colParam}}">{{/if}}
+                        <h4 class="sidebar__filter__title">LỌC SẢN PHẨM</h4>
+                        
+                        <div class="sidebar__filter__group">
+                            <h6 class="sidebar__categories__title">Danh mục</h6>
+                            
+                            <label class="custom-filter-item {{#unless categoryFilter}}active{{/unless}}">
+                                <input type="radio" name="cat" value="" {{#unless categoryFilter}}checked{{/unless}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">Tất cả</span>
+                            </label>
+                            {{#each categories}}
+                            <label class="custom-filter-item {{#if (eq ../categoryFilter this.name)}}active{{/if}}">
+                                <input type="radio" name="cat" value="{{this.name}}" {{#if (eq ../categoryFilter this.name)}}checked{{/if}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">{{this.name}}</span>
+                            </label>
+                            {{/each}}
+                        </div>
+
+                        <div class="sidebar__filter__group">
+                            <h6 class="sidebar__categories__title">Thương hiệu</h6>
+                            {{#each brands}}
+                            <label class="custom-filter-item {{#if (includes ../brandFilter this._id)}}active{{/if}}">
+                                <input type="checkbox" name="brand" value="{{this._id}}" {{#if (includes ../brandFilter this._id)}}checked{{/if}}>
+                                <span class="custom-filter-checkmark check-mark"></span>
+                                <span class="label-text">{{this.name}}</span>
+                            </label>
+                            {{/each}}
+                        </div>
+
+                        <div class="sidebar__filter__group">
+                            <h6 class="sidebar__categories__title">Chất liệu</h6>
+                            {{#each materials}}
+                            <label class="custom-filter-item {{#if (includes ../materialFilter this)}}active{{/if}}">
+                                <input type="checkbox" name="material" value="{{this}}" {{#if (includes ../materialFilter this)}}checked{{/if}}>
+                                <span class="custom-filter-checkmark check-mark"></span>
+                                <span class="label-text">{{this}}</span>
+                            </label>
+                            {{/each}}
+                        </div>
+
+                        <div class="sidebar__filter__group">
+                            <h6 class="sidebar__categories__title">Khoảng giá</h6>
+                            <label class="custom-filter-item {{#unless priceFilter}}active{{/unless}}">
+                                <input type="radio" name="price" value="" {{#unless priceFilter}}checked{{/unless}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">Tất cả</span>
+                            </label>
+                            <label class="custom-filter-item {{#if (eq priceFilter "0-1000000")}}active{{/if}}">
+                                <input type="radio" name="price" value="0-1000000" {{#if (eq priceFilter "0-1000000")}}checked{{/if}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">Dưới 1 triệu</span>
+                            </label>
+                            <label class="custom-filter-item {{#if (eq priceFilter "1000000-5000000")}}active{{/if}}">
+                                <input type="radio" name="price" value="1000000-5000000" {{#if (eq priceFilter "1000000-5000000")}}checked{{/if}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">1 - 5 triệu</span>
+                            </label>
+                            <label class="custom-filter-item {{#if (eq priceFilter "5000000-10000000")}}active{{/if}}">
+                                <input type="radio" name="price" value="5000000-10000000" {{#if (eq priceFilter "5000000-10000000")}}checked{{/if}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">5 - 10 triệu</span>
+                            </label>
+                            <label class="custom-filter-item {{#if (eq priceFilter "10000000-999999999")}}active{{/if}}">
+                                <input type="radio" name="price" value="10000000-999999999" {{#if (eq priceFilter "10000000-999999999")}}checked{{/if}}>
+                                <span class="custom-filter-checkmark radio-mark"></span>
+                                <span class="label-text">Trên 10 triệu</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-filter-apply mb-2">ÁP DỤNG</button>
+                        <a href="/jewelry" class="btn-filter-clear text-center d-block">Xóa bộ lọc</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <!-- Filter UI -->
+                <div class="row mb-4">
             <div class="col-lg-12">
                 <div class="filter__controls d-flex justify-content-center flex-wrap">
-                    <a href="/collections?col=new" class="btn btn-outline-dark mx-2 mb-2">Hàng mới về</a>
-                    <a href="/collections?col=bestseller" class="btn btn-outline-dark mx-2 mb-2">Bán chạy nhất</a>
-                    <a href="/collections?col=sale" class="btn btn-outline-dark mx-2 mb-2">Giá tốt nhất</a>
+                    <a href="/jewelry?col=new{{queryPrefixNoCol}}" class="btn btn-outline-dark mx-2 mb-2 {{#if (eq colParam 'new')}}active{{/if}}">Hàng mới về</a>
+                    <a href="/jewelry?col=bestseller{{queryPrefixNoCol}}" class="btn btn-outline-dark mx-2 mb-2 {{#if (eq colParam 'bestseller')}}active{{/if}}">Bán chạy nhất</a>
+                    <a href="/jewelry?col=sale{{queryPrefixNoCol}}" class="btn btn-outline-dark mx-2 mb-2 {{#if (eq colParam 'sale')}}active{{/if}}">Giá tốt nhất</a>
                 </div>
             </div>
         </div>
@@ -116,7 +201,7 @@
         <div class="row">
 
             {{#each plainProduct}}
-                <div class="col-lg-3 col-md-6 col-sm-6">
+                <div class="col-lg-4 col-md-6 col-sm-6">
                     <div class="product__item">
                         <div class="product__item__pic set-bg" data-setbg="{{image}}">
                             <div class="product__label">
@@ -137,10 +222,7 @@
                                 </a>
                             </h6>
                             <div class="product__item__price">
-                                <span>{{formatCurrency price}} VND</span>
-                            </div>
-                            <div class="cart_add">
-                                <a href="/product-detail/{{this._id}}">Chi tiết</a>
+                                <span>{{formatCurrency salePrice}} ₫</span>
                             </div>
                         </div>
                     </div>
@@ -149,6 +231,28 @@
 
         </div>
 
+        {{#unless isHome}}
+        {{#if (gt totalPages 1)}}
+        <div class="row mt-4">
+            <div class="col-lg-12">
+                <div class="product__pagination text-center">
+                    {{#if (gt currentPage 1)}}
+                        <a href="/jewelry?page={{subtract currentPage 1}}{{queryPrefix}}"><i class="fa fa-angle-left"></i></a>
+                    {{/if}}
+                    
+                    {{#each pages}}
+                        <a href="/jewelry?page={{this.page}}{{../queryPrefix}}" class="{{#if this.isCurrent}}active{{/if}}" style="{{#if this.isCurrent}}background: #04334c; color: #fff; border-color: #04334c;{{/if}}">{{this.page}}</a>
+                    {{/each}}
+                    
+                    {{#if (lt currentPage totalPages)}}
+                        <a href="/jewelry?page={{add currentPage 1}}{{queryPrefix}}"><i class="fa fa-angle-right"></i></a>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+        {{/if}}
+        {{/unless}}
+
         {{#if isHome}}
             <div class="row mt-5">
                 <div class="col-lg-12 text-center">
@@ -156,10 +260,13 @@
                 </div>
             </div>
         {{/if}}
+            </div>
+        </div>
     </div>
 </section>
 <!-- Product Section End -->
 
+{{#if isHome}}
 <!-- Custom Jewelry Section Begin -->
 <section class="class spad">
 
@@ -206,13 +313,13 @@
                 </div>
             </div>
 
-            <div class="col-lg-4">
-                <div class="team__btn">
-                    <a href="#" class="primary-btn">
-                        Khám phá thêm
-                    </a>
-                </div>
-            </div>
+<!--            <div class="col-lg-4">-->
+<!--                <div class="team__btn">-->
+<!--                    <a href="#" class="primary-btn">-->
+<!--                        Khám phá thêm-->
+<!--                    </a>-->
+<!--                </div>-->
+<!--            </div>-->
         </div>
 
         <div class="row">
@@ -308,24 +415,45 @@
                     <div class="testimonial__item">
                         <div class="testimonial__author">
                             <div class="testimonial__author__pic">
-                                <img src="img/testimonial/ta-1.jpg" alt="">
+                                <img src="{{#if user.avatar}}{{user.avatar}}{{else}}/assets/avatars/face-1.jpg{{/if}}" alt="{{user.firstName}}">
                             </div>
                             <div class="testimonial__author__text">
                                 <h5>{{user.firstName}} {{user.lastName}}</h5>
-                                <span>Việt Nam</span>
+                                <span class="text-muted d-block" style="font-size: 13px; margin-top: 5px;">{{formatDate createdAt}}</span>
                             </div>
                         </div>
 
-                        <div class="rating">
-                            {{rating}}
+                        <div class="rating mt-3 mb-2" style="color: #d4af37;">
+                            {{#if (eq rating 5)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            {{else if (eq rating 4)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i>
+                            {{else if (eq rating 3)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                            {{else if (eq rating 2)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                            {{else}}
+                                <i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                            {{/if}}
                         </div>
 
-                        <p>
-                            {{comment}}
+                        {{#if product.name}}
+                        <div class="mb-2" style="font-size: 13px; color: #555;">
+                            Đã mua: <a href="/product-detail/{{product._id}}" style="color: #04334c; font-weight: 500; text-decoration: underline; text-underline-offset: 2px;">{{product.name}}</a>
+                        </div>
+                        {{/if}}
+
+                        <p style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0;">
+                            "{{comment}}"
                         </p>
                     </div>
                 </div>
 {{/each}}
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-lg-12 text-center">
+                <a href="/reviews" class="primary-btn">Xem tất cả đánh giá</a>
             </div>
         </div>
     </div>
@@ -411,3 +539,4 @@
     </div>
 </div>
 <!-- Map End -->
+{{/if}}

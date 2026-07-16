@@ -1,0 +1,44 @@
+.preview-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+    border: 1px solid #eee;
+    background: #fff;
+    padding: 8px;
+    border-radius: 6px;
+}
+.preview-item {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.preview-thumbnail {
+    width: 80px;
+    height: 80px;
+    margin-top: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+}
+.preview-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: #f8f9fa;
+}
+.product-thumbnail-preview {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    background-color: transparent;
+}

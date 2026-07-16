@@ -5,8 +5,8 @@
     border:1px solid #ccc;
     position:relative;
     margin-bottom:20px;
-    box-shadow: inset 1px 4px 9px -6px rgba(0,0,0,.5); 
-    -moz-box-shadow: inset 1px 4px 9px -6px rgba(0,0,0,.5); 
+    box-shadow: inset 1px 4px 9px -6px rgb(4 51 76);
+    -moz-box-shadow: inset 1px 4px 9px -6px rgb(4 51 76);
 }
 
 .barfiller .fill {
@@ -14,7 +14,7 @@
     position:relative;
     width:0px;
     height:100%;
-    background:#333;
+    background: #04334c;
     z-index:1;
 }
 
@@ -35,7 +35,7 @@
 
 .barfiller .tip:after {
     border:solid;
-    border-color:rgba(0,0,0,.8) transparent;
+    border-color: rgb(4 51 76) transparent;
     border-width:6px 6px 0 6px;
     content:"";
     display:block;

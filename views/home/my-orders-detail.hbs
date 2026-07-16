@@ -49,14 +49,9 @@
                         <tr>
                             <th>Trang sức</th>
                             <th>Kích cỡ</th>
-                            <th style="width:160px;text-align:center;">Đơn giá</th>
-                            <th style="width:100px;text-align:center;">
-                                Số lượng
-                            </th>
-
-                            <th style="width:160px;text-align:right;">
-                                Thành tiền
-                            </th>
+                            <th >Đơn giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -70,17 +65,17 @@
                                         <h6>{{this.name}}</h6>
                                     </div>
                                 </td>
-                                <td class="cart__price" style="width: 80px; text-align: center;">
+                                <td class="cart__price">
                                     <span class="badge badge-light" style="font-size: 14px;">{{this.size}}</span>
                                 </td>
-                                <td class="cart__price" style="width: 160px;">
-                                    {{formatCurrency this.price_at_purchase}} VND
+                                <td class="cart__price">
+                                    {{formatCurrency this.price_at_purchase}} ₫
                                 </td>
-                                <td class="cart__price" style="text-align:center;width:100px;" >
+                                <td class="cart__price"  style="text-align: center;">
                                     {{this.quantity}}
                                 </td>
-                                <td class="cart__price" style="text-align:right;width:160px;">
-                                    {{formatCurrency this.subtotal}} VND
+                                <td class="cart__price">
+                                    {{formatCurrency this.subtotal}} ₫
                                 </td>
                             </tr>
                         {{/each}}
@@ -134,9 +129,33 @@
                         <li>Trạng thái thanh toán <span style="color: #111;">{{#if (eq order.status 'PendingPayment')}}Chưa thanh toán{{else}}Đã thanh toán{{/if}}</span></li>
                         <li>Phương thức thanh toán <span style="color: #111;">{{#if order.paymentMethod}}{{order.paymentMethod}}{{else}}Chuyển khoản ngân hàng{{/if}}</span></li>
                         <li style="border-top: 1px solid #f2f2f2; padding-top: 15px; margin-top: 15px;">
-                            Tổng tiền
+                            Tạm tính
+                            <span>{{formatCurrency order.subtotal}} ₫</span>
+                        </li>
+                        <li>
+                            Mã giảm
+                            <span>
+                                {{#if order.couponUsed}}
+                                    {{order.couponUsed.code}}
+                                {{else}}
+                                    Không áp dụng
+                                {{/if}}
+                            </span>
+                        </li>
+                        <li>
+                            Giảm giá
+                            <span>
+                                {{#if order.discountAmount}}
+                                    -{{formatCurrency order.discountAmount}} ₫
+                                {{else}}
+                                    0 ₫
+                                {{/if}}
+                            </span>
+                        </li>
+                        <li style="border-top: 1px solid #f2f2f2; padding-top: 15px; margin-top: 15px;">
+                            Tổng thanh toán
                             <span style="color: #d10024; font-size: 20px;">
-                                {{formatCurrency order.totalPrice}} VND
+                                {{formatCurrency order.totalPrice}} ₫
                             </span>
                         </li>
                         {{#if qrCodeImage}}
@@ -188,16 +207,16 @@
                     <h6>Thông tin giao hàng</h6>
                     <ul style="border-bottom: none;">
                         <li style="display: block; margin-bottom: 10px;">
-                            <p style="margin-bottom: 0; font-weight: 600; color: #111;">Người nhận</p>
-                            <span style="float: none; font-size: 14px; color: #444;">{{order.shippingAddress.receiverName}}</span>
+                            <p style="margin-bottom: 0; font-weight: 500; color: #444444;">Người nhận</p>
+                            <span style="float: none; font-size: 14px; color: #04334c;">{{order.shippingAddress.receiverName}}</span>
                         </li>
                         <li style="display: block; margin-bottom: 10px;">
-                            <p style="margin-bottom: 0; font-weight: 600; color: #111;">Số điện thoại</p>
-                            <span style="float: none; font-size: 14px; color: #444;">{{order.shippingAddress.receiverPhone}}</span>
+                            <p style="margin-bottom: 0; font-weight: 500; color: #444444;">Số điện thoại</p>
+                            <span style="float: none; font-size: 14px; color: #04334c;">{{order.shippingAddress.receiverPhone}}</span>
                         </li>
                         <li style="display: block; margin-bottom: 10px;">
-                            <p style="margin-bottom: 0; font-weight: 600; color: #111;">Địa chỉ</p>
-                            <span style="float: none; font-size: 14px; color: #444; line-height: 1.4;">
+                            <p style="margin-bottom: 0; font-weight: 500; color: #444444;">Địa chỉ</p>
+                            <span style="float: none; font-size: 14px; color: #04334c; line-height: 1.4;">
                                 {{order.shippingAddress.detailAddress}}
                             </span>
                         </li>

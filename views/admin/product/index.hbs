@@ -16,25 +16,36 @@
             <div class="flex-grow-1 d-flex justify-content-center">
                 <form class="form-inline searchform text-muted">
                     <input
-                            class="form-control mr-sm-2 bg-transparent border-0 pl-4 text-muted"
+                            class="form-control mr-sm-3 bg-transparent border-0 pl-4 text-muted"
                             type="search"
                             name="keyword"
                             value="{{keyword}}"
                             placeholder="Tìm kiếm sản phẩm..."
                             aria-label="Search"
-                            style="width: 300px;">
+                            style="width: 200px;">
                 </form>
             </div>
 
             <div class="d-flex align-items-center">
                 <form action="/admin/product" method="GET" class="mr-3 d-flex align-items-center">
-                    <select name="category" class="form-control mr-2" onchange="this.form.submit()">
+                    {{#if keyword}}
+                        <input type="hidden" name="keyword" value="{{keyword}}">
+                    {{/if}}
+                    <select name="category" class="form-control mr-2" style="min-width: 150px;" onchange="this.form.submit()">
                         <option value="">Tất cả danh mục</option>
                         {{#each categories}}
                             <option value="{{_id}}" {{#if (eq _id ../selectedCategory)}}selected{{/if}}>
                                 {{name}}
                             </option>
                         {{/each}}
+                    </select>
+                    <select name="sort" class="form-control mr-2" onchange="this.form.submit()">
+                        <option value="newest" {{#if (eq sortOption 'newest')}}selected{{/if}}>Mới nhất</option>
+                        <option value="oldest" {{#if (eq sortOption 'oldest')}}selected{{/if}}>Cũ nhất</option>
+                        <option value="name_asc" {{#if (eq sortOption 'name_asc')}}selected{{/if}}>Tên A-Z</option>
+                        <option value="name_desc" {{#if (eq sortOption 'name_desc')}}selected{{/if}}>Tên Z-A</option>
+                        <option value="price_asc" {{#if (eq sortOption 'price_asc')}}selected{{/if}}>Giá thấp → cao</option>
+                        <option value="price_desc" {{#if (eq sortOption 'price_desc')}}selected{{/if}}>Giá cao → thấp</option>
                     </select>
                 </form>
 
@@ -49,7 +60,7 @@
             <thead>
             <tr>
                 <th>#</th>
-                <th>Hình ảnh</th>
+                <th style="width: 7%">Hình ảnh</th>
                 <th>Tên sản phẩm</th>
                 <th>Danh mục</th>
                 <th>Giá</th>
@@ -74,7 +85,7 @@
                         {{category.name}}
                     </td>
                     <td>
-                        {{formatCurrency price}} VND
+                        {{formatCurrency salePrice}} ₫
                     </td>
                     <td>
                         {{#if status}}

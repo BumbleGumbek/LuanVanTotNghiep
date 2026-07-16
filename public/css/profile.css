@@ -1,0 +1,407 @@
+/* ==========================================================
+   PROFILE PAGE
+========================================================== */
+
+.profile-page{
+    background:#f8f9fa;
+    padding:70px 0;
+}
+
+.profile-header{
+    margin-bottom:70px;
+}
+
+.profile-title{
+
+    font-family:"Playfair Display",serif;
+    font-size:58px;
+    font-style:italic;
+    color:#04334c;
+    margin-bottom:20px;
+
+}
+
+.profile-title-line{
+
+    width:90px;
+    height:1px;
+    background:#04334c;
+    opacity:.2;
+    margin:auto;
+
+}
+
+/* ==========================================================
+   LEFT CARD
+========================================================== */
+
+.profile-card{
+
+    background:#fff;
+    border:1px solid rgba(4,51,76,.08);
+    padding:50px;
+    box-shadow:0 5px 20px rgba(0,0,0,.03);
+
+}
+
+.profile-section-title{
+
+    font-size:12px;
+    letter-spacing:4px;
+    color:#d4a94d;
+    margin-bottom:40px;
+    font-weight:700;
+
+}
+
+.profile-item{
+
+    display:flex;
+    align-items:flex-start;
+    gap:20px;
+
+    padding-bottom:25px;
+    margin-bottom:25px;
+
+    border-bottom:1px solid rgba(4,51,76,.08);
+
+}
+
+.profile-item:last-child{
+
+    margin-bottom:0;
+    border-bottom:none;
+    padding-bottom:0;
+
+}
+
+.profile-icon{
+
+    width:40px;
+    color:#999;
+    margin-top:3px;
+
+}
+
+.profile-info{
+
+    flex:1;
+
+}
+
+.profile-label{
+
+    display:block;
+
+    font-size:11px;
+
+    text-transform:uppercase;
+
+    letter-spacing:3px;
+
+    color:#999;
+
+    margin-bottom:8px;
+
+}
+
+.profile-value{
+
+    font-size:20px;
+    color:#04334c;
+    margin:0;
+    font-weight:500;
+
+}
+
+.profile-empty{
+
+    margin:0;
+
+    color:#b5b5b5;
+
+    font-size:20px;
+
+    font-style:italic;
+
+}
+/* ==========================================================
+   MEMBER CARD
+========================================================== */
+
+.member-card {
+
+    position: relative;
+    overflow: hidden;
+
+    background: #04334c;
+    color: #ffffff;
+
+    padding: 45px 35px;
+
+    border-radius: 4px;
+
+    text-align: center;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+
+}
+
+.member-overlay {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    opacity: .05;
+
+    pointer-events: none;
+
+}
+
+.member-overlay img {
+
+    width: 220px;
+
+    filter: grayscale(100%);
+
+}
+
+.member-content {
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+.member-logo {
+
+    width: 75px;
+    height: 75px;
+
+    object-fit: contain;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(255,255,255,.25);
+
+    padding: 10px;
+
+    margin-bottom: 25px;
+
+}
+
+.member-content h3 {
+
+    font-family: "Playfair Display", serif;
+
+    font-size: 30px;
+
+    font-style: italic;
+
+    margin-bottom: 12px;
+
+}
+
+.member-content p {
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 2px;
+
+    line-height: 22px;
+
+    opacity: .65;
+
+    margin-bottom: 35px;
+
+}
+.btn-member {
+
+    width: 100%;
+
+    padding: 14px 20px;
+
+    margin-bottom: 15px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+
+    text-transform: uppercase;
+
+    border-radius: 0;
+
+    transition: all .3s ease;
+
+}
+
+.btn-warning.btn-member {
+
+    color: #04334c;
+
+}
+
+.btn-warning.btn-member:hover {
+
+    transform: translateY(-2px);
+
+}
+
+.btn-outline-light.btn-member:hover {
+
+    color: #04334c;
+
+    background: #ffffff;
+
+}
+/* ==========================================================
+   QUICK MENU
+========================================================== */
+
+.quick-menu {
+
+    margin-top: 25px;
+
+    background: #ffffff;
+
+    border: 1px solid rgba(4,51,76,.08);
+
+}
+
+.quick-item {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 24px 28px;
+
+    text-decoration: none;
+
+    color: #04334c;
+
+    border-bottom: 1px solid rgba(4,51,76,.08);
+
+    transition: all .3s;
+
+}
+
+.quick-item:last-child {
+
+    border-bottom: none;
+
+}
+
+.quick-item span {
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 2px;
+
+    font-weight: 600;
+
+}
+
+.quick-item svg {
+
+    opacity: .35;
+
+    transition: all .3s;
+
+}
+
+.quick-item:hover {
+
+    background: #f8f9fa;
+
+    text-decoration: none;
+
+    color: #04334c;
+
+}
+
+.quick-item:hover svg {
+
+    transform: translateX(5px);
+
+    opacity: .9;
+
+}
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width:991px){
+
+    .profile-page{
+
+        padding:50px 0;
+
+    }
+
+    .profile-card{
+
+        padding:35px;
+
+    }
+
+    .member-card{
+
+        margin-top:30px;
+
+    }
+
+}
+
+@media (max-width:767px){
+
+    .profile-title{
+
+        font-size:42px;
+
+    }
+
+    .profile-card{
+
+        padding:25px;
+
+    }
+
+    .profile-item{
+
+        gap:15px;
+
+    }
+
+    .profile-value,
+    .profile-empty{
+
+        font-size:17px;
+
+    }
+
+    .member-content h3{
+
+        font-size:24px;
+
+    }
+
+}

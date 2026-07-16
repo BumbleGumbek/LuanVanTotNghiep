@@ -55,7 +55,6 @@ router.post('/create', async function (req, res, next) {
 
         const name = req.body.name.trim();
         const description = (req.body.description || '').trim();
-        const country = (req.body.country || '').trim();
         const status = req.body.status === 'true';
         const lastBrand = await Brand.findOne()
             .sort({ code: -1 });
@@ -83,7 +82,6 @@ router.post('/create', async function (req, res, next) {
             name,
             code,
             description,
-            country,
             status
         });
 
@@ -155,7 +153,6 @@ router.post('/edit/:id', async function (req, res, next) {
 
         brand.name = name;
         brand.description = (req.body.description || '').trim();
-        brand.country = (req.body.country || '').trim();
         brand.status = req.body.status === 'true';
 
         await brand.save();

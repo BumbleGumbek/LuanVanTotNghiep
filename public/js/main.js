@@ -16,7 +16,7 @@
     --------------------*/
     $(window).on('load', function () {
         $(".loader").fadeOut();
-        $("#preloder").delay(200).fadeOut("slow");
+        $("#preloder").fadeOut(0);
     });
 
     /*------------------
@@ -174,15 +174,15 @@
         Barfiller
     --------------------*/
     $('#bar1').barfiller({
-        barColor: '#111111',
+        barColor: '#04334c',
         duration: 2000
     });
     $('#bar2').barfiller({
-        barColor: '#111111',
+        barColor: '#04334c',
         duration: 2000
     });
     $('#bar3').barfiller({
-        barColor: '#111111',
+        barColor: '#04334c',
         duration: 2000
     });
 
@@ -192,7 +192,7 @@
 	--------------------*/
     $('.product__details__thumb img').on('click', function () {
         $('.product__details__thumb .pt__item').removeClass('active');
-        $(this).addClass('active');
+        $(this).parent().addClass('active');
         var imgurl = $(this).data('imgbigurl');
         var bigImg = $('.big_img').attr('src');
         if (imgurl != bigImg) {
@@ -233,3 +233,22 @@
       });
 
 })(jQuery);
+
+// Toggle show/hide password for all inputs wrapped with .toggle-password
+document.addEventListener('click', function(e) {
+    const toggle = e.target.closest('.toggle-password');
+    if (toggle) {
+        // Tìm thẻ input nằm trong cùng form-group/input-group
+        const input = toggle.parentElement.parentElement.querySelector('input');
+        const icon = toggle.querySelector('i');
+        if (input && input.type === 'password') {
+            input.type = 'text';
+            if (icon.classList.contains('fa-eye')) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+            if (icon.classList.contains('fe-eye')) { icon.classList.remove('fe-eye'); icon.classList.add('fe-eye-off'); }
+        } else if (input && input.type === 'text') {
+            input.type = 'password';
+            if (icon.classList.contains('fa-eye-slash')) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+            if (icon.classList.contains('fe-eye-off')) { icon.classList.remove('fe-eye-off'); icon.classList.add('fe-eye'); }
+        }
+    }
+});

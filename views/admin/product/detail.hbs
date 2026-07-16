@@ -17,127 +17,21 @@
             </div>
 
             <div class="row">
-                <!-- Left Column: Detailed Information -->
-                <div class="col-md-8">
-                    <!-- Basic Information Card -->
-                    <div class="card shadow mb-4">
-                        <div class="card-header">
-                            <strong class="card-title"><i class="fe fe-info mr-2"></i>Thông tin cơ bản</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="row mb-3 pb-3 border-bottom">
-                                <div class="col-12">
-                                    <label class="form-label font-weight-bold text-muted mb-1">Tên sản phẩm</label>
-                                    <h4 class="font-weight-bold text-primary mb-0">{{product.name}}</h4>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-6 mb-3 mb-md-0">
-                                    <label class="form-label font-weight-bold text-muted mb-1">Danh mục</label>
-                                    <div class="p-2 bg-light rounded text-dark font-weight-bold">{{product.category.name}}</div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label font-weight-bold text-muted mb-1">Thương hiệu</label>
-                                    <div class="p-2 bg-light rounded text-dark font-weight-bold">{{product.brand.name}}</div>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-6 mb-3 mb-md-0">
-                                    <label class="form-label font-weight-bold text-muted mb-1">Chất liệu</label>
-                                    <div class="p-2 bg-light rounded text-dark font-weight-bold">
-                                        {{#if product.material}}{{product.material}}{{else}}<span class="text-muted font-weight-normal">Chưa cập nhật</span>{{/if}}
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label font-weight-bold text-muted mb-1">Nhà cung cấp</label>
-                                    <div class="p-2 bg-light rounded text-dark font-weight-bold">{{product.supplier.name}}</div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12">
-                                    <label class="form-label font-weight-bold text-muted mb-1">Mô tả sản phẩm</label>
-                                    <div class="p-3 bg-light rounded text-secondary" style="white-space: pre-line; min-height: 100px; line-height: 1.6;">
-                                        {{#if product.description}}{{product.description}}{{else}}<span class="text-muted font-weight-normal">Không có mô tả sản phẩm.</span>{{/if}}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Kích cỡ & Tồn kho (Variants) Card -->
-                    <div class="card shadow mb-4">
-                        <div class="card-header">
-                            <strong class="card-title"><i class="fe fe-layers mr-2"></i>Kích cỡ & Tồn kho</strong>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-striped mb-0">
-                                    <thead class="thead-light">
-                                        <tr>
-                                            <th class="pl-4">Kích cỡ</th>
-                                            <th class="text-right pr-4">Số lượng tồn kho</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {{#each product.variants}}
-                                            <tr>
-                                                <td class="pl-4 font-weight-bold text-dark">{{size}}</td>
-                                                <td class="text-right pr-4 font-weight-bold text-dark">{{quantity}}</td>
-                                            </tr>
-                                        {{else}}
-                                            <tr>
-                                                <td colspan="2" class="text-center text-muted py-4">Không có dữ liệu kích cỡ</td>
-                                            </tr>
-                                        {{/each}}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column: Image, Price & Status -->
+                <!-- Left Column: Image and Status -->
                 <div class="col-md-4">
-                    <!-- Product Image Card -->
+                    <!-- Image Card -->
                     <div class="card shadow mb-4">
-                        <div class="card-header">
-                            <strong class="card-title"><i class="fe fe-image mr-2"></i>Hình ảnh sản phẩm</strong>
-                        </div>
-                        <div class="card-body text-center">
-                            <div class="bg-light p-2 rounded d-inline-block w-100">
-                                <img src="{{product.image}}" alt="{{product.name}}" class="img-fluid rounded" style="max-height: 250px; object-fit: contain;">
+                        <div class="card-body text-center p-4">
+                            <img id="mainProductImage" src="{{product.image}}" alt="{{product.name}}" class="img-fluid rounded mb-3 shadow-sm border" style="width: 100%; aspect-ratio: 1; object-fit: cover;">
+                            {{#if product.images.length}}
+                            <div class="d-flex flex-wrap justify-content-center mt-3" style="gap: 8px;">
+                                <img src="{{product.image}}" class="shadow-sm border rounded" style="width: 60px; height: 60px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src" onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">
+                                {{#each product.images}}
+                                <img src="{{this}}" class="shadow-sm border rounded" style="width: 60px; height: 60px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src" onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">
+                                {{/each}}
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Price & Stock Info Card -->
-                    <div class="card shadow mb-4">
-                        <div class="card-header">
-                            <strong class="card-title"><i class="fe fe-tag mr-2"></i>Giá & Tồn kho</strong>
-                        </div>
-                        <div class="card-body">
-                            <ul class="list-group list-group-flush mb-0">
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
-                                    <span class="text-muted font-weight-bold">Mã SKU</span>
-                                    <span class="font-weight-bold text-dark">{{product.sku}}</span>
-                                </li>
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
-                                    <span class="text-muted font-weight-bold">Giá nhập</span>
-                                    <span class="text-dark font-weight-bold">{{formatCurrency product.purchasePrice}} VND</span>
-                                </li>
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
-                                    <span class="text-muted font-weight-bold">Giá bán</span>
-                                    <span class="text-danger font-weight-bold h5 mb-0">{{formatCurrency product.price}} VND</span>
-                                </li>
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
-                                    <span class="text-muted font-weight-bold">Ngưỡng tồn thấp</span>
-                                    <span class="font-weight-bold text-dark">{{product.lowStockThreshold}}</span>
-                                </li>
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
-                                    <span class="text-muted font-weight-bold">Đã bán</span>
-                                    <span class=" text-success font-weight-bold">{{product.sold}}</span>
-                                </li>
-                            </ul>
+                            <small class="text-muted d-block mt-3">Click vào ảnh nhỏ để xem</small>
+                            {{/if}}
                         </div>
                     </div>
 
@@ -152,9 +46,9 @@
                                     <span class="text-muted font-weight-bold">Trạng thái</span>
                                     <div>
                                         {{#if product.status}}
-                                            <span class="badge badge-success px-3 py-2"><i class="fe fe-check-circle mr-1"></i>Hiển thị (Công khai)</span>
+                                            <span class="badge badge-success px-3 py-2"><i class="fe fe-check-circle mr-1"></i>Hiển thị</span>
                                         {{else}}
-                                            <span class="badge badge-secondary px-3 py-2"><i class="fe fe-eye-off mr-1"></i>Ẩn (Bản nháp)</span>
+                                            <span class="badge badge-secondary px-3 py-2"><i class="fe fe-eye-off mr-1"></i>Ẩn</span>
                                         {{/if}}
                                     </div>
                                 </li>
@@ -169,6 +63,111 @@
                                     </div>
                                 </li>
                             </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Detailed Information -->
+                <div class="col-md-8">
+                    <div class="card shadow mb-4">
+                        <div class="card-body p-4">
+                            <h4 class="font-weight-bold text-primary mb-4">{{product.name}}</h4>
+                            
+                            <!-- Nhóm 1: Thông tin chung -->
+                            <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3"><i class="fe fe-info mr-2"></i>Thông tin chung</h6>
+                            <div class="row mb-4">
+                                <div class="col-sm-6 mb-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Mã SKU:</span>
+                                    <strong class="text-dark">{{product.sku}}</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Thương hiệu:</span>
+                                    <strong class="text-dark">{{#if product.brand}}{{product.brand.name}}{{else}}-{{/if}}</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Danh mục:</span>
+                                    <strong class="text-dark">{{#if product.category}}{{product.category.name}}{{else}}-{{/if}}</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Chât liệu:</span>
+                                    <strong class="text-dark">{{#if product.material}}{{product.material}}{{else}}-{{/if}}</strong>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Bộc lọc:</span>
+                                    {{#if product.filters.length}}
+                                        {{#each product.filters}}
+                                            <span class="badge badge-info mr-1">{{this}}</span>
+                                        {{/each}}
+                                    {{else}}
+                                        <span class="text-muted">-</span>
+                                    {{/if}}
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 2: Thông tin giá -->
+                            <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3"><i class="fe fe-dollar-sign mr-2"></i>Thông tin giá</h6>
+                            <div class="row mb-4">
+                                <div class="col-sm-6 mb-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Giá nhập:</span>
+                                    <strong class="text-dark">{{formatCurrency product.purchasePrice}} ₫</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <span class="text-muted d-inline-block" style="width: 100px;">Giá bán:</span>
+                                    <strong class="text-danger h5 mb-0">{{formatCurrency product.salePrice}} ₫</strong>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 3: Thông tin kho -->
+                            <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3"><i class="fe fe-layers mr-2"></i>Thông tin kho</h6>
+                            <div class="mb-4">
+                                <table class="table table-bordered table-sm w-50">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="text-center">Size</th>
+                                            <th class="text-center">Số lượng tồn</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each product.variants}}
+                                            <tr>
+                                                <td class="text-center font-weight-bold text-dark">{{size}}</td>
+                                                <td class="text-center font-weight-bold text-dark">{{quantity}}</td>
+                                            </tr>
+                                        {{else}}
+                                            <tr>
+                                                <td colspan="2" class="text-center text-muted">Không có dữ liệu</td>
+                                            </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                                <div class="text-muted mt-2" style="font-size: 13px;">
+                                    <span class="mr-4"><i class="fe fe-alert-triangle mr-1"></i>Ngưỡng tồn thấp: <strong>{{product.lowStockThreshold}}</strong></span>
+                                    <span><i class="fe fe-shopping-cart mr-1"></i>Đã bán: <strong class="text-success">{{product.sold}}</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 4: Description -->
+                            <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3"><i class="fe fe-file-text mr-2"></i>Mô tả sản phẩm</h6>
+                            
+                            {{#if product.shortDescription}}
+                            <div class="mb-4">
+                                <span class="badge badge-light border text-muted mb-2">Short Description</span>
+                                <div class="p-3 bg-light rounded text-dark" style="font-size: 14px; line-height: 1.5;">
+                                    {{product.shortDescription}}
+                                </div>
+                            </div>
+                            {{/if}}
+
+                            {{#if product.description}}
+                            <div>
+                                <span class="badge badge-light border text-muted mb-2">Description</span>
+                                <div class="p-3 bg-white border rounded text-dark" style="font-size: 14px; line-height: 1.6; white-space: pre-line;">
+                                    {{product.description}}
+                                </div>
+                            </div>
+                            {{else}}
+                            <div class="text-muted font-italic">Không có mô tả chi tiết.</div>
+                            {{/if}}
                         </div>
                     </div>
                 </div>
@@ -201,6 +200,8 @@
                     <th>SL</th>
 
                     <th>Giá nhập</th>
+
+                    <th>PO</th>
 
                     <th>Nhà cung cấp</th>
 
@@ -238,10 +239,18 @@
 
                         <td>
 
-                            {{formatCurrency purchasePrice}} VND
+                            {{formatCurrency purchasePrice}} ₫
 
                         </td>
+                        <td>
 
+                            <a href="/admin/purchase-order/{{purchaseOrder._id}}">
+
+                                {{purchaseOrder.purchaseOrderCode}}
+
+                            </a>
+
+                        </td>
                         <td>
 
                             {{supplier.name}}

@@ -1,64 +1,107 @@
 <section class="container mt-5 mb-5">
     <div class="row justify-content-center">
-        <div class="col-lg-6">
-            <div class="col-lg-6 col-md-6 col-sm-6">
-                <div class="breadcrumb__text">
-                    <h2>Cập nhật hồ sơ</h2>
+        <div class="col-lg-7 col-md-9">
+            <div class="card shadow-sm border-0" style="border-radius: 15px; overflow: hidden;">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <div class="breadcrumb__text text-center mb-4">
+                        <h2 style="font-weight: 700; color: #111; margin-bottom: 15px; white-space: nowrap;">Cập nhật hồ sơ</h2>
+                        <div style="width: 60px; height: 3px; background-color: #cda556; margin: 0 auto;"></div>
+                    </div>
+                    
+                    <form action="/profile/edit" method="POST">
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold text-muted small text-uppercase">Họ</label>
+                                <input
+                                        type="text"
+                                        class="form-control form-control-lg profile-input"
+                                        name="lastName"
+                                        value="{{userProfile.lastName}}"
+                                        required>
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold text-muted small text-uppercase">Tên</label>
+                                <input
+                                        type="text"
+                                        class="form-control form-control-lg profile-input"
+                                        name="firstName"
+                                        value="{{userProfile.firstName}}"
+                                        required>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-muted small text-uppercase">Email</label>
+                            <input
+                                    type="email"
+                                    class="form-control form-control-lg profile-input"
+                                    name="email"
+                                    value="{{userProfile.email}}"
+                                    required>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-muted small text-uppercase">Số điện thoại</label>
+                            <input
+                                    type="text"
+                                    class="form-control form-control-lg profile-input"
+                                    name="phone"
+                                    value="{{userProfile.phone}}">
+                        </div>
+                        
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold text-muted small text-uppercase">Địa chỉ</label>
+                            <textarea
+                                    class="form-control form-control-lg profile-input"
+                                    name="address"
+                                    rows="3">{{userProfile.address}}</textarea>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button
+                                    type="submit"
+                                    class="site-btn btn-update-profile w-100">
+                                LƯU THAY ĐỔI
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <a href="/profile" class="text-muted" style="text-decoration: underline; font-size: 14px;">Quay lại hồ sơ</a>
+                        </div>
+                    </form>
                 </div>
-            </div>
-            <div class="card-body">
-                <form action="/profile/edit" method="POST">
-                    <div class="form-group">
-                        <label>Tên</label>
-                        <input
-                                type="text"
-                                class="form-control"
-                                name="firstName"
-                                value="{{userProfile.firstName}}"
-                                required>
-                    </div>
-                    <div class="form-group">
-                        <label>Họ</label>
-                        <input
-                                type="text"
-                                class="form-control"
-                                name="lastName"
-                                value="{{userProfile.lastName}}"
-                                required>
-                    </div>
-                    <div class="form-group">
-                        <label>Số điện thoại</label>
- 
-                        <input
-                                type="text"
-                                class="form-control"
-                                name="phone"
-                                value="{{userProfile.phone}}">
-                    </div>
-                    <div class="form-group">
-                        <label>Địa chỉ</label>
- 
-                        <textarea
-                                class="form-control"
-                                name="address"
-                                rows="3">{{userProfile.address}}</textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input
-                                type="email"
-                                class="form-control"
-                                name="email"
-                                value="{{userProfile.email}}"
-                                required>
-                    </div>
-                    <button
-                            type="submit"
-                            class="site-btn">
-                        Cập nhật thông tin
-                    </button>
-                </form>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+    .profile-input {
+        font-size: 15px;
+        border: 1px solid #e5e5e5;
+        border-radius: 5px;
+        padding: 10px 15px;
+        height: auto;
+    }
+    .profile-input:focus {
+        border-color: #cda556;
+        box-shadow: 0 0 5px rgba(205, 165, 86, 0.3);
+    }
+    .btn-update-profile {
+        background-color: black;
+        color: white;
+        padding: 14px 0;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        border-radius: 5px;
+        border: 1px solid black;
+        transition: all 0.3s ease;
+    }
+    .btn-update-profile:hover {
+        background-color: #cda556 !important;
+        border-color: #cda556 !important;
+        color: white !important;
+    }
+</style>

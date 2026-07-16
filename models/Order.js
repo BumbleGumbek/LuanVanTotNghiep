@@ -31,7 +31,6 @@ const OrderItemSchema = new Schema({
 }, {
     _id: false
 });
-
 const OrderSchema = new Schema({
         user: {
             type: mongoose.Schema.Types.ObjectId,
@@ -63,7 +62,6 @@ const OrderSchema = new Schema({
                 required: true
             }
         },
-
         /*
          * Trạng thái đơn hàng
          */
@@ -82,23 +80,19 @@ const OrderSchema = new Schema({
             type: String,
             default: 'Banking'
         },
-
         paymentStatus: {
             type: String,
             enum: ['Pending', 'Paid', 'Failed'],
             default: 'Pending'
         },
-
         payosOrderCode: {
             type: Number,
             default: null
         },
-
         transactionId: {
             type: String,
             default: ''
         },
-
         paidAt: {
             type: Date,
             default: null

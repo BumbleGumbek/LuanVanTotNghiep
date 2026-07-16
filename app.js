@@ -26,8 +26,45 @@ app.engine(
       partialsDir: path.join(__dirname, 'views', 'partials'),
       layoutsDir: path.join(__dirname, 'views', 'layouts'),
       helpers: {
+          translateStatus: function (status, role) {
+              if (role === 'warehouse') {
+                  if (status === 'PendingConfirmation' || status === 'Confirmed') {
+                      return 'Chờ giao hàng';
+                  }
+                  if (status === 'Delivered') {
+                      return 'Chờ nhập kho';
+                  }
+                  if (status === 'Imported' || status === 'Completed') {
+                      return 'Đã nhập kho';
+                  }
+                  if (status === 'Cancelled') {
+                      return 'Đã hủy';
+                  }
+              }
+              const translations = {
+                  "Draft": "Bản nháp",
+                  "Published": "Đã phát hành",
+                  "Selected": "Đã chọn",
+                  "Closed": "Đã đóng",
+                  "Cancelled": "Đã hủy",
+                  "Rejected": "Từ chối",
+                  "Pending": "Đang chờ duyệt",
+                  "Submitted": "Đã gửi",
+                  "Withdrawn": "Đã rút",
+                  "PendingConfirmation": "Chờ xác nhận",
+                  "Confirmed": "Đã xác nhận",
+                  "Delivered": "Đã giao hàng",
+                  "Checked": "Đã kiểm hàng",
+                  "ReadyToImport": "Sẵn sàng nhập kho",
+                  "Imported": "Đã nhập kho",
+                  "Completed": "Hoàn thành",
+                  "Shortage": "Giao thiếu hàng",
+                  "Received": "Đủ hàng"
+              };
+              return translations[status] || status;
+          },
           eq: function (v1, v2) {
-              return v1 === v2;
+              return String(v1) === String(v2);
           },
           ne: function (v1, v2) {
               return v1 !== v2;
@@ -43,6 +80,21 @@ app.engine(
           },
           gte: function (v1, v2) {
               return v1 >= v2;
+          },
+          or: function (v1, v2) {
+              return v1 || v2;
+          },
+          and: function (v1, v2) {
+              return v1 && v2;
+          },
+          includes: function (array, value) {
+              if (!array) return false;
+
+              if (!Array.isArray(array)) {
+                  array = [array];
+              }
+
+              return array.map(String).includes(String(value));
           },
         add: function (v1, v2) {
             return v1 + v2;
@@ -69,6 +121,19 @@ app.engine(
           },
           multiply: function (a, b) {
               return Number(a) * Number(b);
+          },
+          join: function (array, separator) {
+              if (Array.isArray(array)) {
+                  return array.join(separator);
+              }
+              return array || "";
+          },
+          includes: function(array, value) {
+              if (!array) return false;
+              if (Array.isArray(array)) {
+                  return array.includes(value) || array.includes(value.toString());
+              }
+              return array === value || array === value.toString();
           }
       }
     })
@@ -108,8 +173,8 @@ app.use(async (req, res, next) => {
     res.locals.isStoreManager = req.user && req.user.role === 'store_manager';
     
     const role = req.user ? req.user.role : null;
-    res.locals.canAccessDashboard = !!(req.user && ['admin', 'store_manager', 'warehouse'].includes(role));
-    res.locals.canViewProducts = !!(req.user && ['admin', 'store_manager', 'warehouse'].includes(role));
+    res.locals.canAccessDashboard = !!(req.user && ['admin', 'store_manager'].includes(role));
+    res.locals.canViewProducts = !!(req.user && ['admin', 'store_manager'].includes(role));
     res.locals.canManageProducts = !!(req.user && ['admin', 'store_manager'].includes(role));
     res.locals.canManageCategories = !!(req.user && ['admin', 'store_manager'].includes(role));
     res.locals.canManageBrands = !!(req.user && ['admin', 'store_manager'].includes(role));
@@ -118,7 +183,8 @@ app.use(async (req, res, next) => {
     res.locals.canManageCoupons = !!(req.user && ['admin'].includes(role));
     res.locals.canViewInventory = !!(req.user && ['admin', 'store_manager', 'warehouse'].includes(role));
     res.locals.canViewInventoryReport = !!(req.user && ['admin', 'store_manager'].includes(role));
-    res.locals.canCreateImportRequest = !!(req.user && ['admin', 'store_manager'].includes(role));
+    res.locals.canCreateRequestForQuotation = !!(req.user && ['admin', 'store_manager'].includes(role));
+    res.locals.canManagePurchaseOrder = !!(req.user && ['admin','store_manager','warehouse','supplier'].includes(role));
     res.locals.canReceiveGoods = !!(req.user && ['admin', 'warehouse'].includes(role));
     res.locals.canViewOrders = !!(req.user && ['admin', 'store_manager', 'warehouse'].includes(role));
     res.locals.canManageReviews = !!(req.user && ['admin'].includes(role));
@@ -132,12 +198,12 @@ app.use(async (req, res, next) => {
     try {
         if (req.isAuthenticated()) {
             const Cart = require('./models/Cart');
-            const dbCart = await Cart.findOne({ user_id: req.user._id }).populate('items.product_id');
+            const dbCart = await Cart.findOne({ user_id: req.user._id }).populate('items.product_id').lean();
             if (dbCart && dbCart.items) {
                 dbCart.items.forEach(item => {
                     if (item.product_id) {
                         totalQty += item.quantity;
-                        totalPrice += (item.quantity * item.product_id.price);
+                        totalPrice += (item.quantity * item.product_id.salePrice);
                         cartItems.push(item);
                     }
                 });
@@ -176,8 +242,10 @@ var registerRouter = require('./routes/register');
 var usersRouter = require('./routes/users');
 var adminOrderRouter = require('./routes/admin-order');
 var inventoryRouter = require('./routes/inventory');
-var importRequestRouter = require('./routes/import-request');
-var supplierPortalRouter = require('./routes/supplier-portal');
+const stockImportRouter = require('./routes/stock-import');
+var requestForQuotationRouter = require('./routes/request-for-quotation');
+var purchaseOrderRouter = require('./routes/purchase-order');
+var supplierRequestForQuotationRouter = require('./routes/supplier-request-for-quotation');
 var couponRouter = require('./routes/coupon');
 var reviewRouter = require('./routes/review');
 const { hasRole } = require('./middlewares/authorization');
@@ -210,12 +278,19 @@ app.use('/admin/category', hasRole('admin', 'store_manager'), categoryRouter);
 app.use('/admin/brand', hasRole('admin', 'store_manager'), brandRouter);
 app.use('/admin/product', hasRole('admin', 'store_manager'), productRouter);
 app.use('/admin/orders', hasRole('admin', 'store_manager', 'warehouse'), adminOrderRouter);
-app.use('/admin/import-request', hasRole('admin', 'warehouse', 'store_manager'), importRequestRouter);
 app.use('/admin/review', hasRole('admin', 'store_manager'), reviewRouter);
 app.use('/admin/supplier', hasRole('admin'), supplierRouter);
 app.use('/admin/inventory', hasRole('admin', 'store_manager', 'warehouse'), inventoryRouter);
-app.use('/supplier/import-request', hasRole('supplier'), supplierPortalRouter);
+app.use(
+    '/admin/stock-import',
+    hasRole('admin', 'store_manager', 'warehouse'),
+    stockImportRouter
+);
 app.use('/admin/coupon', hasRole('admin'), couponRouter);
+app.use('/admin/request-for-quotation', hasRole('admin', 'store_manager'), requestForQuotationRouter);
+app.use('/supplier/request-for-quotation', hasRole('supplier'), supplierRequestForQuotationRouter);
+app.use('/admin/purchase-order', hasRole('admin', 'store_manager', 'warehouse', 'supplier'), purchaseOrderRouter);
+app.use('/supplier/purchase-order', hasRole('supplier'), purchaseOrderRouter);
 app.use('/users', hasRole('admin'), usersRouter);
 
 
@@ -241,14 +316,20 @@ mongoose.connect('mongodb://127.0.0.1:27017/Jewelry') // No callback here
 //end mongoDB
 
 // error handler
-// app.use(function(err, req, res, next) {
-//   // set locals, only providing error in development
-//   res.locals.message = err.message;
-//   res.locals.error = req.app.get('env') === 'development' ? err : {};
-//
-//   // render the error page
-//   res.status(err.status || 500);
-//   res.render('home/error');
-// });
+app.use(function(err, req, res, next) {
+  if (err.status === 404) {
+      console.log(`404 ${req.method} ${req.originalUrl}`);
+  } else {
+      console.error(err.stack || err);
+  }
+
+  // set locals, only providing error in development
+  res.locals.message = err.message;
+  res.locals.error = req.app.get('env') === 'development' ? err : {};
+
+  // render the error page
+  res.status(err.status || 500);
+  res.render('home/error');
+});
 
 module.exports = app;

@@ -30,11 +30,6 @@
                 <button type="button" class="btn btn-sm btn-outline-warning mr-2" id="btn-select-low-stock">
                     <i class="fe fe-alert-triangle mr-1"></i> Chọn hàng sắp hết
                 </button>
-                {{#if canCreateImportRequest}}
-                <button type="button" class="btn btn-sm btn-primary" id="btn-create-import-request">
-                    <i class="fe fe-plus mr-1"></i> Tạo yêu cầu nhập hàng
-                </button>
-                {{/if}}
             </div>
         </div>
 
@@ -205,26 +200,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     cb.checked = true;
                 }
             });
-        });
-    }
-
-    // Create Import Request Button
-    if (btnCreateImportRequest) {
-        btnCreateImportRequest.addEventListener('click', function () {
-            const selectedIds = [];
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
-                    selectedIds.push(cb.value);
-                }
-            });
-
-            if (selectedIds.length === 0) {
-                alert('Vui lòng chọn ít nhất một sản phẩm.');
-                return;
-            }
-
-            // Redirect to create request page with query param
-            window.location.href = '/admin/import-request/create?productIds=' + selectedIds.join(',');
         });
     }
 });

@@ -1,0 +1,97 @@
+<!-- Breadcrumb Begin -->
+<div class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__links">
+                    <a href="/"><i class="fa fa-home"></i> Trang chủ</a>
+                    <span>Tất cả đánh giá</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<!-- Reviews Section Begin -->
+<section class="testimonial spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="section-title">
+                    <span>Đánh giá từ khách hàng</span>
+                    <h2>Tất cả phản hồi về sản phẩm</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            {{#if reviews.length}}
+                {{#each reviews}}
+                <div class="col-lg-6 mb-4">
+                    <div class="testimonial__item" style="height: 100%;">
+                        <div class="testimonial__author">
+                            <div class="testimonial__author__pic">
+                                <img src="{{#if user.avatar}}{{user.avatar}}{{else}}/assets/avatars/face-1.jpg{{/if}}" alt="{{user.firstName}}">
+                            </div>
+                            <div class="testimonial__author__text">
+                                <h5>{{user.firstName}} {{user.lastName}}</h5>
+                                <span class="text-muted d-block" style="font-size: 13px; margin-top: 5px;">{{formatDate createdAt}}</span>
+                            </div>
+                        </div>
+
+                        <div class="rating mt-3 mb-2" style="color: #d4af37;">
+                            {{#if (eq rating 5)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            {{else if (eq rating 4)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i>
+                            {{else if (eq rating 3)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                            {{else if (eq rating 2)}}
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                            {{else}}
+                                <i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                            {{/if}}
+                        </div>
+
+                        {{#if product.name}}
+                        <div class="mb-2" style="font-size: 13px; color: #555;">
+                            Sản phẩm: <a href="/product-detail/{{product._id}}" style="color: #04334c; font-weight: 500; text-decoration: underline; text-underline-offset: 2px;">{{product.name}}</a>
+                        </div>
+                        {{/if}}
+
+                        <p style="margin-bottom: 0;">
+                            "{{comment}}"
+                        </p>
+                    </div>
+                </div>
+                {{/each}}
+            {{else}}
+                <div class="col-lg-12 text-center py-5">
+                    <p class="text-muted">Chưa có đánh giá nào.</p>
+                </div>
+            {{/if}}
+        </div>
+
+        {{#if hasPagination}}
+        <div class="row mt-4">
+            <div class="col-lg-12 text-center">
+                <div class="pagination__option d-flex justify-content-center align-items-center">
+                    {{#if hasPrevPage}}
+                        <a href="/reviews?page={{prevPage}}" class="text-dark" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; border: 1px solid #e1e1e1; margin-right: 5px;"><i class="fa fa-angle-left"></i></a>
+                    {{/if}}
+                    
+                    {{#each pages}}
+                        <a href="/reviews?page={{this.number}}" class="{{#if this.isCurrent}}active{{else}}text-dark{{/if}}" style="{{#if this.isCurrent}}background: #111; color: #fff;{{/if}} display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; border: 1px solid #e1e1e1; margin-right: 5px;">{{this.number}}</a>
+                    {{/each}}
+
+                    {{#if hasNextPage}}
+                        <a href="/reviews?page={{nextPage}}" class="text-dark" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; border: 1px solid #e1e1e1;"><i class="fa fa-angle-right"></i></a>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</section>
+<!-- Reviews Section End -->

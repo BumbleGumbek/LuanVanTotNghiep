@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="/css/admin-product.css">
 <div class="container-fluid">
     <div class="row justify-content-center">
         <div class="col-12">
@@ -24,6 +25,19 @@
                                 <div class="form-group mb-3">
                                     <label class="form-label font-weight-bold">Tên sản phẩm <span class="text-danger">*</span></label>
                                     <input type="text" name="name" class="form-control" required>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">
+                                        Mô tả ngắn
+                                    </label>
+
+                                    <input
+                                            type="text"
+                                            name="shortDescription"
+                                            class="form-control"
+                                            maxlength="255"
+                                            placeholder="Mô tả ngắn..."
+                                    >
                                 </div>
                                 <div class="form-group mb-0">
                                     <label class="form-label font-weight-bold">Mô tả <span class="text-danger">*</span></label>
@@ -70,13 +84,41 @@
                                             </button>
                                         </div>
                                     </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        <div class="card shadow mb-4">
+                            <div class="card-header">
+                                <strong class="card-title"><i class="fe fe-eye mr-2"></i>Tùy chọn hiển thị</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group col-sm-6 mb-0">
+                                        <label class="form-label font-weight-bold">Sản phẩm nổi bật</label>
+                                        <select name="featured" class="form-control custom-select">
+                                            <option value="false" selected>Không</option>
+                                            <option value="true">Có</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-sm-6 mb-0">
+                                        <label class="form-label font-weight-bold">Trạng thái</label>
+                                        <select name="status" class="form-control custom-select">
+                                            <option value="true">Công khai</option>
+                                            <option value="false">Bản nháp</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-block shadow-sm font-weight-bold py-3 mb-4">
+                            <i class="fe fe-save mr-2"></i> Lưu sản phẩm
+                        </button>
                     </div>
 
                     <div class="col-md-4">
-                        <div class="card shadow mb-4">
+                        <div class="card shadow mb-3">
                             <div class="card-header">
                                 <strong class="card-name"><i class="fe fe-tag mr-2"></i>Giá bán & Danh mục</strong>
                             </div>
@@ -93,7 +135,7 @@
                                 <div class="form-group mb-3">
                                     <label class="form-label font-weight-bold">Giá bán (VND) <span class="text-danger">*</span></label>
                                     <div class="input-group">
-                                        <input type="number" name="price" class="form-control" min="1" placeholder="0" required>
+                                        <input type="number" name="salePrice" class="form-control" min="1" placeholder="0" required>
                                         <div class="input-group-append">
                                             <span class="input-group-text">VND</span>
                                         </div>
@@ -132,18 +174,36 @@
                                             placeholder="Ví dụ: Sterling Silver">
 
                                     <datalist id="materialList">
-                                        <option value="Sterling Silver">
-                                        <option value="Stainless Steel">
-                                        <option value="Gold Plated">
-                                        <option value="Rose Gold Plated">
-                                        <option value="Titanium">
-                                        <option value="Leather">
-                                        <option value="Alloy">
-                                        <option value="Resin">
-                                        <option value="Fabric">
+                                        <option value="Bạc 925">
+                                        <option value="Thép không gỉ">
+                                        <option value="Hợp kim">
+                                        <option value="Titan">
+                                        <option value="Da">
+                                        <option value="Ngọc trai">
+                                        <option value="Pha lê">
+                                        <option value="Đá Zircon">
+                                        <option value="Đá Swarovski">
+                                        <option value="Đá Moissanite">
+                                        <option value="Gốm sứ">
                                     </datalist>
                                 </div>
-                                <div class="form-group mb-0">
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">
+                                        Filters
+                                    </label>
+
+                                    <input
+                                            type="text"
+                                            name="filters"
+                                            class="form-control"
+                                            placeholder="Vintage, Wedding, Luxury"
+                                    >
+
+                                    <small class="text-muted">
+                                        Ngăn cách bằng dấu phẩy (,)
+                                    </small>
+                                </div>
+                                <div class="form-group mb-3">
                                     <label class="form-label font-weight-bold">Nhà cung cấp <span class="text-danger">*</span></label>
                                     <select name="supplier" class="form-control custom-select" required>
                                         <option value="" disabled selected>-- Chọn nhà cung cấp --</option>
@@ -155,19 +215,29 @@
                             </div>
                         </div>
 
-                        <div class="card shadow mb-4">
+                        <div class="card shadow mb-3">
                             <div class="card-header">
                                 <strong class="card-title"><i class="fe fe-image mr-2"></i>Hình ảnh sản phẩm</strong>
                             </div>
                             <div class="card-body">
-                                <div class="form-group mb-3">
-                                    <label class="form-label font-weight-bold">Tải ảnh lên</label>
+                                <div class="form-group mb-2">
+                                    <label class="form-label font-weight-bold">Ảnh đại diện (Thumbnail)</label>
                                     <div class="custom-file">
                                         <input type="file" name="image" class="custom-file-input" id="customFile">
                                         <label class="custom-file-label" for="customFile">Chọn tệp</label>
                                     </div>
+                                    <div id="thumbnailPreview" class="preview-thumbnail"></div>
                                 </div>
-                                <div class="text-center my-2">
+                                <hr class="my-2">
+                                <div class="form-group mb-2">
+                                    <label class="form-label font-weight-bold">Thư viện ảnh (Gallery)</label>
+                                    <div class="custom-file">
+                                        <input type="file" name="images" class="custom-file-input" id="customGalleryFile" multiple>
+                                        <label class="custom-file-label" for="customGalleryFile">Chọn nhiều tệp...</label>
+                                    </div>
+                                    <div id="galleryPreview" class="preview-container"></div>
+                                </div>
+                                <div class="text-center my-1">
                                     <span class="badge badge-light px-3 py-2 text-muted">HOẶC</span>
                                 </div>
                                 <div class="form-group mb-0">
@@ -177,119 +247,10 @@
                             </div>
                         </div>
 
-                        <div class="card shadow mb-4">
-                            <div class="card-header">
-                                <strong class="card-title">
-                                    <i class="fe fe-eye mr-2"></i>Hiển thị
-                                </strong>
-                            </div>
-
-                            <div class="card-body">
-
-                                <div class="form-group mb-3">
-                                    <label class="form-label font-weight-bold">
-                                        Sản phẩm nổi bật
-                                    </label>
-
-                                    <select
-                                            name="featured"
-                                            class="form-control custom-select">
-
-                                        <option value="false" selected>
-                                            Không
-                                        </option>
-
-                                        <option value="true">
-                                            Có
-                                        </option>
-
-                                    </select>
-                                </div>
-
-                                <div class="form-group mb-0">
-                                    <label class="form-label font-weight-bold">
-                                        Trạng thái sản phẩm
-                                    </label>
-
-                                    <select
-                                            name="status"
-                                            class="form-control custom-select">
-
-                                        <option value="true">
-                                            Hiển thị (Công khai)
-                                        </option>
-
-                                        <option value="false">
-                                            Ẩn (Bản nháp)
-                                        </option>
-
-                                    </select>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-lg btn-block shadow-sm font-weight-bold py-3">
-                            <i class="fe fe-save mr-2"></i> Lưu sản phẩm
-                        </button>
+                        <script src="/js/admin-product.js"></script>
                     </div>
                 </div>
             </form>
         </div>
     </div>
 </div>
-
-<script>
-    // Xử lý sự kiện thêm hàng Variant mới
-    document.getElementById('add-size-btn').addEventListener('click', function() {
-        const container = document.getElementById('variant-wrapper');
-        const row = document.createElement('div');
-        row.className = 'form-row mb-3 variant-item align-items-center';
-        row.innerHTML = `
-            <div class="col-5">
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text"><i class="fe fe-maximize-2"></i></span>
-                    </div>
-                    <input type="text" name="sizes[]" class="form-control" placeholder="Kích cỡ" required>
-                </div>
-            </div>
-            <div class="col-5">
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text"><i class="fe fe-package"></i></span>
-                    </div>
-                    <input type="number" name="quantities[]" class="form-control" placeholder="Số lượng" min="0" value="0" required>
-                </div>
-            </div>
-            <div class="col-2">
-                <button type="button" class="btn btn-outline-danger btn-block remove-size-btn" style="height: calc(1.5em + 0.75rem + 2px);">
-                    <i class="fe fe-trash-2"></i>
-                </button>
-            </div>
-        `;
-        container.appendChild(row);
-    });
-
-    // Xử lý xóa hàng Variant bằng Event Delegation
-    document.getElementById('variant-wrapper').addEventListener('click', function(e) {
-        const btn = e.target.closest('.remove-size-btn');
-        if (btn) {
-            const rows = document.querySelectorAll('.variant-item');
-            if (rows.length > 1) {
-                btn.closest('.variant-item').remove();
-            } else {
-                alert('Phải có ít nhất một phân loại kích cỡ!');
-            }
-        }
-    });
-
-    // Cập nhật tên file khi chọn upload mẫu file input của Bootstrap
-    document.addEventListener('change', function(e) {
-        if (e.target.classList.contains('custom-file-input')) {
-            var fileName = e.target.files[0].name;
-            var label = e.target.nextElementSibling;
-            label.innerText = fileName;
-        }
-    });
-</script>

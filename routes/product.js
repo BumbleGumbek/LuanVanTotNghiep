@@ -1,4 +1,3 @@
-const multer = require('multer');
 var express = require('express');
 var router = express.Router();
 const Category = require('../models/Category');
@@ -7,42 +6,7 @@ const Supplier = require("../models/Supplier");
 const Brand = require('../models/Brand');
 const StockImport = require('../models/StockImport');
 const { hasRole } = require('../middlewares/authorization');
-
-const storage = multer.diskStorage({
-    destination: function(req, file, cb) {
-        cb(null, 'public/uploads');
-    },
-    filename: function(req, file, cb) {
-        cb(null, Date.now() + '-' + file.originalname);
-    }
-});
-
-const upload = multer({
-    storage: storage,
-    fileFilter: function(req, file, cb){
-        const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
-        if(
-            allowedTypes.includes(
-                file.mimetype
-            )
-        ){
-            cb(null, true);
-        }else{
-            cb(
-                new Error(
-                    'Only JPG, PNG and WEBP files are allowed.'
-                )
-            );
-        }
-    },
-    limits:{
-        fileSize: 5 * 1024 * 1024
-    }
-});
+const upload = require("../middlewares/upload");
 
 router.all('/*', function (req, res, next) {
     res.app.locals.layout = 'admin';
@@ -63,16 +27,42 @@ router.get('/', hasRole('admin', 'store_manager', 'warehouse'), async function(r
                 $options: 'i'
             };
         }
+        const sortOption = req.query.sort || 'newest';
+        let sortObj = {};
+        switch (sortOption) {
+            case 'oldest':
+                sortObj = { createdAt: 1 };
+                break;
+            case 'name_asc':
+                sortObj = { name: 1 };
+                break;
+            case 'name_desc':
+                sortObj = { name: -1 };
+                break;
+            case 'price_asc':
+                sortObj = { salePrice: 1 };
+                break;
+            case 'price_desc':
+                sortObj = { salePrice: -1 };
+                break;
+            case 'newest':
+            default:
+                sortObj = { createdAt: -1 };
+                break;
+        }
+
         const products = await Product.find(filter)
             .populate('category')
-            .populate('supplier');
+            .populate('supplier')
+            .sort(sortObj);
 
         const categories = await Category.find({});
         res.render('admin/product/index', {
             plainProduct: products.map(p => p.toObject()),
             categories: categories.map(c => c.toObject()),
             selectedCategory: categoryId,
-            keyword
+            keyword,
+            sortOption
         });
 
     } catch (err) {
@@ -129,7 +119,7 @@ router.get('/create', hasRole('admin', 'store_manager'), async function(req, res
     }
 });
 
-router.post('/create', hasRole('admin', 'store_manager'), upload.single('image'), async function(req, res, next) {
+router.post('/create', hasRole('admin', 'store_manager'), upload.fields([{ name: 'image', maxCount: 1 }, { name: 'images', maxCount: 10 }]), async function(req, res, next) {
     try {
         let variants = [];
 
@@ -160,18 +150,65 @@ router.post('/create', hasRole('admin', 'store_manager'), upload.single('image')
 
         const sku = `LJ${String(nextNumber).padStart(6, '0')}`;
 
+        const image = (req.files && req.files['image'] && req.files['image'].length > 0)
+            ? req.files['image'][0].path
+            : (req.body.imageUrl || "/uploads/default.jpg");
+
+        let imagesArray = [];
+        if (req.files && req.files['images'] && req.files['images'].length > 0) {
+            imagesArray = req.files['images'].map(f => f.path);
+        }
+        if (imagesArray.length === 0) {
+            imagesArray = [image];
+        }
+
         const newProduct = new Product({
+
             name: req.body.name,
-            description: req.body.description,
-            image: req.file ? '/uploads/' + req.file.filename : (req.body.imageUrl || '/uploads/default.jpg'),
-            category: req.body.category,
-            supplier: req.body.supplier,
-            brand: req.body.brand,
-            price: req.body.price,
-            purchasePrice: Number(req.body.purchasePrice) || 0,
-            material: (req.body.material || '').trim(),
-            variants: variants,
-            status: req.body.status === 'true'
+
+            shortDescription:
+            req.body.shortDescription,
+
+            description:
+            req.body.description,
+
+            image,
+
+            images: imagesArray,
+
+            category:
+            req.body.category,
+
+            supplier:
+            req.body.supplier,
+
+            brand:
+            req.body.brand,
+
+            salePrice:
+                Number(req.body.salePrice) || 0,
+
+            purchasePrice:
+                Number(req.body.purchasePrice) || 0,
+
+            material:
+                (req.body.material || "").trim(),
+
+            filters:
+                req.body.filters
+                    ? req.body.filters
+                        .split(",")
+                        .map(x => x.trim())
+                        .filter(Boolean)
+                    : [],
+
+            featured:
+                req.body.featured === "true",
+
+            variants,
+
+            status:
+                req.body.status === "true"
         });
 
         await newProduct.save();
@@ -206,7 +243,7 @@ router.get('/edit/:id', hasRole('admin', 'store_manager'), async function (req, 
     }
 });
 
-router.post('/edit/:id', hasRole('admin', 'store_manager'), upload.single('image'), async function (req, res, next) {
+router.post('/edit/:id', hasRole('admin', 'store_manager'), upload.fields([{ name: 'image', maxCount: 1 }, { name: 'images', maxCount: 10 }]), async function (req, res, next) {
     try {
         const product = await Product.findById(req.params.id);
         if (!product) return res.status(404).send('Product not found');
@@ -228,18 +265,48 @@ router.post('/edit/:id', hasRole('admin', 'store_manager'), upload.single('image
             product.variants = variants;
         }
 
-        product.name = req.body.name;
-        product.description = req.body.description;
-        if (req.file) {
-            product.image = '/uploads/' + req.file.filename;
+        product.name = req.body.name.trim();
+        product.brand=req.body.brand;
+        product.material = req.body.material;
+        if (req.files && req.files['image'] && req.files['image'].length > 0) {
+            product.image = req.files['image'][0].path;
+            if (!product.images || product.images.length === 0) {
+                product.images = [product.image];
+            }
+        } else if (req.body.imageUrl && !product.image) {
+            product.image = req.body.imageUrl;
+            if (!product.images || product.images.length === 0) {
+                product.images = [product.image];
+            }
         }
+
+        if (req.files && req.files['images'] && req.files['images'].length > 0) {
+            const newImages = req.files['images'].map(f => f.path);
+            product.images = (product.images || []).concat(newImages);
+        }
+        product.description = req.body.description;
+        product.shortDescription =
+            req.body.shortDescription;
+
+        product.filters =
+            req.body.filters
+                ? req.body.filters
+                    .split(",")
+                    .map(x=>x.trim())
+                    .filter(Boolean)
+                : [];
+
+        product.featured =
+            req.body.featured === "true";
         product.category = req.body.category;
         product.supplier = req.body.supplier;
-        product.price = req.body.price;
+        product.salePrice = Number(req.body.salePrice);
+        product.purchasePrice = Number(req.body.purchasePrice);
         product.status = req.body.status === 'true';
         product.brand = req.body.brand;
-        product.material = req.body.material;
-        product.purchasePrice = req.body.purchasePrice;
+        product.featured =
+            req.body.featured === "true";
+        product.filters = req.body.filters || [];
 
         await product.save();
         res.redirect('/admin/product');
@@ -248,7 +315,7 @@ router.post('/edit/:id', hasRole('admin', 'store_manager'), upload.single('image
     }
 });
 
-router.get('/delete/:id', hasRole('admin', 'store_manager'), async function (req, res, next) {
+router.delete('/:id', hasRole('admin', 'store_manager'), async function (req, res, next) {
     try {
         await Product.findByIdAndDelete(req.params.id);
         res.redirect('/admin/product');

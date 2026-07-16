@@ -23,10 +23,10 @@ async function getCartItems(req) {
                         product_id: p._id.toString(),
                         name: p.name,
                         image: p.image,
-                        price: p.price,
+                        salePrice: p.salePrice,
                         quantity: item.quantity,
                         size: item.size,
-                        total: p.price * item.quantity
+                        total: p.salePrice * item.quantity
                     });
                 }
             });

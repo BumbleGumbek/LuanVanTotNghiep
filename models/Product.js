@@ -29,7 +29,13 @@ const ProductSchema = new Schema({
             type: String,
             required: true
         },
-        price: {
+        shortDescription: {
+            type: String,
+            default: '',
+            trim: true,
+            maxlength: 255
+        },
+        salePrice: {
             type: Number,
             required: true
         },
@@ -37,10 +43,13 @@ const ProductSchema = new Schema({
             type: String,
             required: true
         },
+        images: [{
+            type: String
+        }],
         category: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'Category', // Tham chiếu đến collection category
-            required: true
+            ref: "Category",
+            default: null
         },
         brand: {
             type: mongoose.Schema.Types.ObjectId,
@@ -53,6 +62,10 @@ const ProductSchema = new Schema({
             default: '',
             maxlength: 100
         },
+        filters: [{
+            type: String,
+            trim: true
+        }],
         purchasePrice: {
             type: Number,
             default: 0,
@@ -71,7 +84,7 @@ const ProductSchema = new Schema({
         supplier: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'Supplier', // Khớp với tên model Supplier của bạn
-            required: true
+            default: null
         },
         /*
          * Danh sách các size của sản phẩm

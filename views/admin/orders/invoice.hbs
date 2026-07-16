@@ -73,11 +73,11 @@
                             <tr>
                                 <th scope="row">{{add @index 1}}</th>
                                 <td> {{name}}<br />
-                                    <span class="small text-muted">Sản phẩm trang sức cao cấp</span>
+                                    <span class="small text-muted">Sản phẩm trang sức thanh lịch</span>
                                 </td>
-                                <td class="text-right">{{formatCurrency price_at_purchase}} VND</td>
+                                <td class="text-right">{{formatCurrency price_at_purchase}} ₫</td>
                                 <td class="text-right">{{quantity}}</td>
-                                <td class="text-right">{{formatCurrency subtotal}} VND</td>
+                                <td class="text-right">{{formatCurrency subtotal}} ₫</td>
                             </tr>
                             {{/each}}
                         </tbody>
@@ -92,15 +92,31 @@
                             <div class="text-right mr-2">
                                 <p class="mb-2 h6">
                                     <span class="text-muted">Tạm tính : </span>
-                                    <strong>{{formatCurrency order.totalPrice}} VND</strong>
+                                    <strong>{{formatCurrency order.subtotal}} ₫</strong>
                                 </p>
                                 <p class="mb-2 h6">
-                                    <span class="text-muted">VAT (0%) : </span>
-                                    <strong>{{formatCurrency 0}} VND</strong>
+                                    <span class="text-muted">Mã giảm : </span>
+                                    <strong>
+                                        {{#if order.couponUsed}}
+                                            {{order.couponUsed.code}}
+                                        {{else}}
+                                            Không áp dụng
+                                        {{/if}}
+                                    </strong>
                                 </p>
                                 <p class="mb-2 h6">
-                                    <span class="text-muted">Tổng cộng : </span>
-                                    <span class="h4">{{formatCurrency order.totalPrice}} VND</span>
+                                    <span class="text-muted">Giảm giá : </span>
+                                    <strong>
+                                        {{#if order.discountAmount}}
+                                            -{{formatCurrency order.discountAmount}} ₫
+                                        {{else}}
+                                            0 ₫
+                                        {{/if}}
+                                    </strong>
+                                </p>
+                                <p class="mb-2 h6">
+                                    <span class="text-muted">Tổng thanh toán : </span>
+                                    <span class="h4 text-danger">{{formatCurrency order.totalPrice}} ₫</span>
                                 </p>
                             </div>
                         </div>

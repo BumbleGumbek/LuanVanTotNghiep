@@ -22,9 +22,9 @@ const StockImportSchema = new Schema({
         required: true
     },
 
-    importRequest: {
+    purchaseOrder: {
         type: Schema.Types.ObjectId,
-        ref: 'ImportRequest',
+        ref: 'PurchaseOrder',
         required: true
     },
 

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
-    <link rel="icon" href="favicon.ico">
+    <link rel="icon" href="/img/logo.jpg">
     <title>Trang quản trị Elegant Jewelry</title>
     <!-- Simple bar CSS -->
     <link rel="stylesheet" href="css/simplebar.css">
@@ -28,11 +28,6 @@
     <link rel="stylesheet" href="css/app-light.css" id="lightTheme">
     <link rel="stylesheet" href="css/app-dark.css" id="darkTheme" disabled>
     <style>
-    .disabled-menu {
-      opacity: 0.45;
-      pointer-events: none;
-      cursor: not-allowed;
-    }
     </style>
 </head>
 <body class="vertical  light  ">
@@ -85,31 +80,22 @@
                 </a>
             </div>
             <ul class="navbar-nav flex-fill w-100 mb-2">
-                <li class="nav-item dropdown {{#unless canAccessDashboard}}disabled-menu{{/unless}}">
-                    <a href="#dashboard" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
+                {{#if canAccessDashboard}}
+                <li class="nav-item">
+                    <a href="/admin" class="nav-link">
                         <i class="fe fe-home fe-16"></i>
-                        <span class="ml-3 item-text">Dashboard</span><span class="sr-only">(current)</span>
+                        <span class="ml-3 item-text">Dashboard</span>
                     </a>
-                    <ul class="collapse list-unstyled pl-4 w-100" id="dashboard">
-                        <li class="nav-item active">
-                            <a class="nav-link pl-3" href="/admin"><span class="ml-1 item-text">Tổng quan</span></a>
-                        </li>
-                        {{#if canViewRevenue}}
-                            <li class="nav-item">
-                                <a class="nav-link pl-3" href="/admin/revenue"><span class="ml-1 item-text">Báo cáo doanh thu</span></a>
-                            </li>
-                        {{/if}}
-                        <li class="nav-item">
-                            <a class="nav-link pl-3" href="./dashboard-saas.html"><span class="ml-1 item-text">Thống kê đơn hàng</span></a>
-                        </li>
-                    </ul>
                 </li>
+
+                {{/if}}
             </ul>
             <p class="text-muted nav-heading mt-4 mb-1">
                 <span>Quản lý cửa hàng</span>
             </p>
             <ul class="navbar-nav flex-fill w-100 mb-2">
-                <li class="nav-item dropdown {{#unless canViewProducts}}disabled-menu{{/unless}}">
+                {{#if canViewProducts}}
+                <li class="nav-item dropdown">
                     <a href="#ui-elements" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
                         <i class="fe fe-box fe-16"></i>
                         <span class="ml-3 item-text">Quản lý sản phẩm</span>
@@ -119,66 +105,147 @@
                             <a class="nav-link pl-3" href="admin/product"><span class="ml-1 item-text">Danh sách sản phẩm</span>
                             </a>
                         </li>
-                        <li class="nav-item {{#unless canManageCategories}}disabled-menu{{/unless}} ">
+                        {{#if canManageCategories}}
+                        <li class="nav-item">
                             <a class="nav-link pl-3" href="admin/category"><span class="ml-1 item-text">Danh mục sản phẩm</span></a>
                         </li>
-                        <li class="nav-item {{#unless canManageBrands}}disabled-menu{{/unless}}">
+                        {{/if}}
+                        {{#if canManageBrands}}
+                        <li class="nav-item">
                             <a class="nav-link pl-3" href="/admin/brand">
                                 <span class="ml-1 item-text">Thương hiệu</span>
                             </a>
                         </li>
+                        {{/if}}
                     </ul>
                 </li>
-                <li class="nav-item dropdown {{#unless canManageSuppliers}}{{#unless isSupplier}}{{#unless canCreateImportRequest}}disabled-menu{{/unless}}{{/unless}}{{/unless}}">
-                    <a href="#supplier-menu"
-                       data-toggle="collapse"
-                       aria-expanded="false"
-                       class="dropdown-toggle nav-link">
-                        <i class="fe fe-truck fe-16"></i>
-                        <span class="ml-3 item-text">Quản lý nhà cung cấp</span>
-                    </a>
+                {{/if}}
 
-                    <ul class="collapse list-unstyled pl-4 w-100" id="supplier-menu">
+                {{#if canManageSuppliers}}
+                    <li class="nav-item dropdown">
+                        <a href="#supplier-menu"
+                           data-toggle="collapse"
+                           aria-expanded="false"
+                           class="dropdown-toggle nav-link">
+                            <i class="fe fe-truck fe-16"></i>
+                            <span class="ml-3 item-text">Quản lý nhà cung cấp</span>
+                        </a>
 
-                        {{#if canManageSuppliers}}
+                        <ul class="collapse list-unstyled pl-4 w-100" id="supplier-menu">
+
                             <li class="nav-item">
                                 <a class="nav-link pl-3" href="/admin/supplier">
                                     <span class="ml-1 item-text">Danh sách nhà cung cấp</span>
                                 </a>
                             </li>
-                        {{/if}}
 
-                        {{#if isSupplier}}
+                            {{#if canCreateRequestForQuotation}}
+                                <li class="nav-item">
+                                    <a class="nav-link pl-3" href="/admin/request-for-quotation">
+                                        <span class="ml-1 item-text">Yêu cầu báo giá</span>
+                                    </a>
+                                </li>
+                            {{/if}}
+
                             <li class="nav-item">
-                                <a class="nav-link pl-3" href="/supplier/import-request">
-                                    <span class="ml-1 item-text">Yêu cầu nhập hàng của tôi</span>
+                                <a class="nav-link pl-3" href="/admin/purchase-order">
+                                    <span class="ml-1 item-text">Đơn đặt hàng (PO)</span>
                                 </a>
                             </li>
-                        {{/if}}
 
-                    </ul>
-                </li>
-                <li class="nav-item dropdown {{#unless canViewInventory}}disabled-menu{{/unless}}">
+                        </ul>
+                    </li>
+
+                {{else if isSupplier}}
+
+                    <li class="nav-item dropdown">
+                        <a href="#supplier-menu"
+                           data-toggle="collapse"
+                           aria-expanded="false"
+                           class="dropdown-toggle nav-link">
+                            <i class="fe fe-truck fe-16"></i>
+                            <span class="ml-3 item-text">Quản lý nhà cung cấp</span>
+                        </a>
+
+                        <ul class="collapse list-unstyled pl-4 w-100" id="supplier-menu">
+
+<!--                            <li class="nav-item">-->
+<!--                                <a class="nav-link pl-3" href="/supplier/import-request">-->
+<!--                                    <span class="ml-1 item-text">Yêu cầu nhập hàng của tôi</span>-->
+<!--                                </a>-->
+<!--                            </li>-->
+
+                            <li class="nav-item">
+                                <a class="nav-link pl-3" href="/supplier/request-for-quotation">
+                                    <span class="ml-1 item-text">Yêu cầu báo giá (RFQ)</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link pl-3" href="/supplier/purchase-order">
+                                    <span class="ml-1 item-text">Đơn đặt hàng (PO) </span>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                {{else if canCreateRequestForQuotation}}
+
+                    <li class="nav-item dropdown">
+                        <a href="#supplier-menu"
+                           data-toggle="collapse"
+                           aria-expanded="false"
+                           class="dropdown-toggle nav-link">
+                            <i class="fe fe-truck fe-16"></i>
+                            <span class="ml-3 item-text">Quản lý nhà cung cấp</span>
+                        </a>
+
+                        <ul class="collapse list-unstyled pl-4 w-100" id="supplier-menu">
+
+                            <li class="nav-item">
+                                <a class="nav-link pl-3" href="/admin/request-for-quotation">
+                                    <span class="ml-1 item-text">Yêu cầu báo giá </span>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                {{/if}}
+                {{#if canViewInventory}}
+                <li class="nav-item dropdown">
                     <a href="#inventory-menu" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
                         <i class="fe fe-database fe-16"></i>
-                        <span class="ml-3 item-text">Quản lý kho hàng</span>
+                        <span class="ml-3 item-text">Quản lý kho hàng </span>
                     </a>
                     <ul class="collapse list-unstyled pl-4 w-100" id="inventory-menu">
                         <li class="nav-item">
                             <a class="nav-link pl-3" href="/admin/inventory/overview"><span class="ml-1 item-text">Tổng quan tồn kho</span></a>
                         </li>
-                        <li class="nav-item {{#unless canViewInventoryReport}}disabled-menu{{/unless}}">
-                            <a class="nav-link pl-3" href="/admin/inventory/report"><span class="ml-1 item-text">Báo cáo kho hàng</span></a>
+                        <li class="nav-item">
+                            <a class="nav-link pl-3" href="/admin/inventory/report"><span class="ml-1 item-text">Báo cáo tồn kho</span></a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link pl-3" href="/admin/inventory/low-stock"><span class="ml-1 item-text">Cảnh báo sắp hết hàng</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link pl-3" href="/admin/import-request"><span class="ml-1 item-text">Yêu cầu nhập hàng</span></a>
+                            <a class="nav-link pl-3" href="/admin/purchase-order">
+                                <span class="ml-1 item-text">Đơn đặt hàng (PO)</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link pl-3" href="/admin/stock-import">
+                                <span class="ml-1 item-text">Lịch sử nhập kho </span>
+                            </a>
                         </li>
                     </ul>
                 </li>
-                <li class="nav-item dropdown {{#unless canViewOrders}}disabled-menu{{/unless}}">
+                {{/if}}
+                
+                {{#if canViewOrders}}
+                <li class="nav-item dropdown">
                     <a href="#forms" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
                         <i class="fe fe-credit-card fe-16"></i>
                         <span class="ml-3 item-text">Quản lý đơn hàng</span>
@@ -187,12 +254,19 @@
                         <li class="nav-item">
                             <a class="nav-link pl-3" href="admin/orders"><span class="ml-1 item-text">Danh sách đơn hàng</span></a>
                         </li>
-                        <li class="nav-item  {{#unless canCreateImportRequest}}disabled-menu{{/unless}}">
-                            <a class="nav-link pl-3" href="admin/orders"><span class="ml-1 item-text">Đơn hàng hoàn thành</span></a>
+                        {{#if canCreateRequestForQuotation}}
+                        <li class="nav-item">
+                            <a class="nav-link pl-3" href="admin/orders">
+                                <span class="ml-1 item-text">Đơn hàng hoàn thành</span>
+                            </a>
                         </li>
+                        {{/if}}
                     </ul>
                 </li>
-                <li class="nav-item dropdown {{#unless canManageUsers}}disabled-menu{{/unless}}">
+                {{/if}}
+                
+                {{#if canManageUsers}}
+                <li class="nav-item dropdown">
                     <a href="#tables" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
                         <i class="fe fe-grid fe-16"></i>
                         <span class="ml-3 item-text">Quản lý người dùng</span>
@@ -206,36 +280,36 @@
                         </li>
                     </ul>
                 </li>
-                <li class="nav-item w-100 {{#unless canManageCoupons}}disabled-menu{{/unless}}">
+                {{/if}}
+                
+                {{#if canManageCoupons}}
+                <li class="nav-item w-100">
                     <a class="nav-link" href="/admin/coupon">
                         <i class="fe fe-layers fe-16"></i>
                         <span class="ml-3 item-text">Quản lý khuyến mãi</span>
                     </a>
                 </li>
-                <li class="nav-item w-100 {{#unless canManageReviews}}disabled-menu{{/unless}}">
+                {{/if}}
+                
+                {{#if canManageReviews}}
+                <li class="nav-item w-100">
                     <a class="nav-link" href="/admin/review">
                         <i class="fe fe-star fe-16"></i>
                         <span class="ml-3 item-text">Quản lý đánh giá</span>
                     </a>
                 </li>
+                {{/if}}
 
-                <li class="nav-item dropdown {{#unless canViewInventoryReport}}disabled-menu{{/unless}}">
-                    <a href="#charts" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
-                        <i class="fe fe-pie-chart fe-16"></i>
-                        <span class="ml-3 item-text">Báo cáo & Thống kê</span>
-                    </a>
-                    <ul class="collapse list-unstyled pl-4 w-100" id="charts">
-                        <li class="nav-item {{#unless canViewRevenue}}disabled-menu{{/unless}}">
-                            <a class="nav-link pl-3" href="/revenue"><span class="ml-1 item-text">Thống kê doanh thu</span></a>
-                        </li>
+                {{#if canViewInventoryReport}}
+                    {{#if canViewRevenue}}
                         <li class="nav-item">
-                            <a class="nav-link pl-3" href="./chart-chartjs.html"><span class="ml-1 item-text">Biểu đồ doanh số</span></a>
+                            <a href="/admin/revenue" class="nav-link">
+                                <i class="fe fe-pie-chart fe-16"></i>
+                                <span class="ml-3 item-text">Báo cáo & Thống kê</span>
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link pl-3" href="./chart-apexcharts.html"><span class="ml-1 item-text">Sản phẩm bán chạy nhất</span></a>
-                        </li>
-                    </ul>
-                </li>
+                    {{/if}}
+                {{/if}}
 
             </ul>
             <p class="text-muted nav-heading mt-4 mb-1">
@@ -250,10 +324,10 @@
                 </li>
 
             </ul>
-            <ul class="navbar-nav flex-fill w-100 mb-2">
-                <li class="nav-item">
-                    <a class="nav-link" href="/logout">
-                        <i class="fe fe-log-out fe-16"></i>
+            <ul class="navbar-nav flex-fill w-100 mb-2" >
+                <li class="nav-item" >
+                    <a class="nav-link" href="/logout" >
+                        <i class="fe fe-log-out fe-16"> </i>
                         <span class="ml-3 item-text">Đăng xuất</span>
                     </a>
                 </li>
@@ -261,14 +335,42 @@
             <ul class="navbar-nav flex-fill w-100 mb-2">
                 <li class="nav-item w-100">
                     <a class="nav-link" href="/">
-                        <i class="fe fe-globe fe-16"></i>
-                        <span class="ml-3 item-text">Quay lại trang chủ</span>
+                        <i class="fe fe-globe fe-16"> </i>
+                        <span class="ml-3 item-text"> Quay lại trang chủ </span>
                     </a>
                 </li>
             </ul>
         </nav>
     </aside>
     <main role="main" class="main-content">
+        <div class="container-fluid">
+            {{#if success_message}}
+                <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                    {{success_message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {{/if}}
+
+            {{#if error_message}}
+                <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                    {{error_message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {{/if}}
+
+            {{#if error}}
+                <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                    {{error}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {{/if}}
+        </div>
         {{{body}}}
     </main> <!-- main -->
 </div> <!-- .wrapper -->
@@ -520,6 +622,9 @@
     gtag('js', new Date());
     gtag('config', 'UA-56159088-1');
 </script>
+{{#if isRfqCreatePage}}
+<script src="js/request-for-quotation-create.js"></script>
+{{/if}}
 </body>
 </html>
 

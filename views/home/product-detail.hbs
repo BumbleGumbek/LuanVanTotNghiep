@@ -7,20 +7,41 @@
                     <div class="product__details__big__img">
                         <img class="big_img img-fluid"
                              src="{{product.image}}"
-                             alt="{{product.name}}">
+                             alt="{{product.name}}"
+                             style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 4px;">
                     </div>
+                    {{#if product.images.length}}
+                    <div class="product__details__thumb">
+                        {{#each product.images}}
+                        <div class="pt__item {{#if @first}}active{{/if}}">
+                            <img
+                                src="{{this}}"
+                                data-imgbigurl="{{this}}"
+                                alt="thumbnail"
+                                style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 4px;">
+                        </div>
+                        {{/each}}
+                    </div>
+                    {{/if}}
                 </div>
             </div>
             <div class="col-lg-6">
                 <div class="product__details__text">
                     <h4>{{product.name}}</h4>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="text-warning mr-2">
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <span class="font-weight-bold mr-1">{{avgRating}}</span>
+                        <span class="text-muted" style="font-size: 14px;">({{reviewCount}} Đánh giá)</span>
+                    </div>
                     <h5>
-                        {{formatCurrency product.price}} VND
+                        {{formatCurrency product.salePrice}} ₫
                     </h5>
-                    <p>{{product.description}}</p>
+                    <p>{{product.shortDescription}}</p>
                     <ul>
-                        <li>Tổng số lượng: <span>{{product.totalQuantity}}</span></li>
-                        <li>Tình trạng:
+                        <li>Tổng số lượng : <span>{{product.totalQuantity}}</span></li>
+                        <li>Tình trạng :
                             <span>
                                 {{#if product.totalQuantity}}
                                     Còn hàng
@@ -31,11 +52,16 @@
                         </li>
                     </ul>
 
-                    <form action="/add-cart/{{product._id}}" method="POST">
-                        <div class="product__details__option__size" style="margin-bottom: 30px; border-top: 1px solid #e1e1e1; padding-top: 20px;">
-                            <span style="font-weight: 600; color: #111111; display: block; margin-bottom: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
-                                Chọn kích cỡ:
-                            </span>
+                    <form action="/add-cart/{{product._id}}" method="POST" id="addCartForm" novalidate>
+                        <div class="product__details__option__size" style="margin-bottom: 20px; border-top: 1px solid #e1e1e1; padding-top: 20px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span style="font-weight: 600; color: #111111; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+                                    Chọn kích cỡ:
+                                </span>
+                                <a href="#" data-toggle="modal" data-target="#sizeGuideModal" style="color: #04334c; font-size: 13px; font-weight: 600; text-decoration: underline;">
+                                    <i class="fa fa-ruler mr-1"></i> Xem bảng size
+                                </a>
+                            </div>
                             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                                 {{#each product.variants}}
                                     {{#if this.quantity}}
@@ -58,32 +84,264 @@
                             </div>
                         </div>
 
-                        <div class="product__details__option">
-                            <div class="option-group">
-                                <div class="quantity">
-                                    <div class="pro-qty">
-                                        <input type="number" name="qty" value="1" min="1">
-                                    </div>
+                        <div class="product__details__option" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 30px;">
+                            <div class="quantity">
+                                <div class="pro-qty">
+                                    <input type="number" name="qty" value="1" min="1">
                                 </div>
-
-                                <button type="submit" name="action" value="add_to_cart" class="primary-btn" style="border: none;">
-                                    Thêm vào giỏ
-                                </button>
-
-                                <button type="submit" name="action" value="buy_now" class="primary-btn" style="background: #111111; border: none;">
-                                    Mua ngay
-                                </button>
-
-                                <a href="/wishlist/add/{{product._id}}" class="heart__btn">
-                                    <i class="fa fa-heart {{#if product.inWishlist}}heart-active{{/if}}" style="font-size: 20px;"></i>
-                                </a>
                             </div>
+                            <button type="submit" name="action" value="add_to_cart" class="primary-btn" style="border: none;">
+                                Thêm vào giỏ
+                            </button>
+                            <button type="submit" name="action" value="buy_now" class="primary-btn" style="background: #111111; border: none;">
+                                Mua ngay
+                            </button>
+                            <a href="/wishlist/add/{{product._id}}" class="heart__btn">
+                                <i class="fa fa-heart {{#if product.inWishlist}}heart-active{{/if}}" style="font-size: 20px;"></i>
+                            </a>
                         </div>
-
                     </form>
+
+                    <!-- Trust Badges Card -->
+                    <div style="margin-top: 25px; border: 1px solid #e1e1e1; padding: 15px; background-color: #fafafa;">
+                        <ul class="list-unstyled mb-0" style="font-size: 14px; color: #444;">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="fa fa-check-circle mr-3" style="font-size: 18px; color: #04334c;"></i> 
+                                <span>Có giấy chứng nhận chất lượng sản phẩm</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="fa fa-shield-alt mr-3" style="font-size: 18px; color: #04334c;"></i> 
+                                <span>Bảo hành chính hãng trọn đời</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="fa fa-sync-alt mr-3" style="font-size: 18px; color: #04334c;"></i> 
+                                <span>Đổi trả theo chính sách trong 14 ngày</span>
+                            </li>
+                            <li class="d-flex align-items-center">
+                                <i class="fa fa-spray-can mr-3" style="font-size: 18px; color: #04334c;"></i> 
+                                <span>Vệ sinh, làm mới miễn phí trọn đời</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function() {
+                            const form = document.getElementById('addCartForm');
+                            if (form) {
+                                form.addEventListener('submit', function(e) {
+                                    const sizeSelected = form.querySelector('input[name="size"]:checked');
+                                    // if variant size options exist, ensure one is selected
+                                    if (form.querySelector('input[name="size"]') && !sizeSelected) {
+                                        e.preventDefault();
+                                        alert("Vui lòng chọn kích cỡ (Size) trước khi thực hiện thao tác!");
+                                    }
+                                });
+                            }
+                        });
+                    </script>
                 </div>
             </div>
         </div>
+
+        <div class="row mt-5 custom-tabs-section">
+            <div class="col-lg-12">
+                <ul class="nav nav-tabs justify-content-center custom-nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active text-dark font-weight-bold" data-toggle="tab" href="#tabs-1" role="tab">Mô tả sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark font-weight-bold" data-toggle="tab" href="#tabs-2" role="tab">Thông số kỹ thuật</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark font-weight-bold" data-toggle="tab" href="#tabs-3" role="tab">Chính sách bảo hành</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark font-weight-bold" data-toggle="tab" href="#tabs-4" role="tab">Đánh giá sản phẩm ({{reviewCount}})</a>
+                    </li>
+                </ul>
+                <div class="tab-content mt-4 custom-tab-content">
+                    <div class="tab-pane active" id="tabs-1" role="tabpanel">
+                        <div class="tab-pane-inner description-pane">
+                            {{{product.description}}}
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="tabs-2" role="tabpanel">
+                        <div class="container pb-4">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-8">
+                                    <div class="table-responsive">
+                                        <table class="table mt-3" style="border-top: 2px solid #04334c; min-width: 400px;">
+                                            <tbody>
+                                                <tr style="border-bottom: 1px solid #e1e1e1;">
+                                                    <th scope="row" style="width: 35%; color: #04334c; font-weight: 600; padding: 15px 10px; border: none; background: transparent;">Mã sản phẩm (SKU)</th>
+                                                    <td style="color: #444; padding: 15px 10px; border: none;">{{#if product.sku}}{{product.sku}}{{else}}Đang cập nhật{{/if}}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #e1e1e1;">
+                                                    <th scope="row" style="color: #04334c; font-weight: 600; padding: 15px 10px; border: none; background: transparent;">Thương hiệu</th>
+                                                    <td style="color: #444; padding: 15px 10px; border: none;">{{#if product.brand.name}}{{product.brand.name}}{{else}}Đang cập nhật{{/if}}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #e1e1e1;">
+                                                    <th scope="row" style="color: #04334c; font-weight: 600; padding: 15px 10px; border: none; background: transparent;">Phân loại</th>
+                                                    <td style="color: #444; padding: 15px 10px; border: none;">{{#if product.category.name}}{{product.category.name}}{{else}}Đang cập nhật{{/if}}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #e1e1e1;">
+                                                    <th scope="row" style="color: #04334c; font-weight: 600; padding: 15px 10px; border: none; background: transparent;">Giới tính</th>
+                                                    <td style="color: #444; padding: 15px 10px; border: none;">{{#if product.gender}}{{product.gender}}{{else}}Đang cập nhật{{/if}}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #e1e1e1;">
+                                                    <th scope="row" style="color: #04334c; font-weight: 600; padding: 15px 10px; border: none; background: transparent;">Chất liệu</th>
+                                                    <td style="color: #444; padding: 15px 10px; border: none;">{{#if product.material}}{{product.material}}{{else}}Đang cập nhật{{/if}}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #e1e1e1;">
+                                                    <th scope="row" style="color: #04334c; font-weight: 600; padding: 15px 10px; border: none; background: transparent;">Loại đá đính kèm</th>
+                                                    <td style="color: #444; padding: 15px 10px; border: none;">{{#if product.gemstone}}{{product.gemstone}}{{else}}Đang cập nhật{{/if}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="tabs-3" role="tabpanel">
+                        <div class="premium-policy-container">
+                            <h4 class="policy-title">Cam kết dành cho khách hàng</h4>
+                            
+                            <div class="policy-intro" style="font-size: 15px; color: #555; line-height: 1.8; margin-bottom: 30px; text-align: justify;">
+                                <p>Tại Luna Jewelry, chúng tôi không chỉ mang đến những sản phẩm trang sức chất lượng mà còn chú trọng đến trải nghiệm của khách hàng trước và sau khi mua hàng. Chúng tôi luôn chú trọng đến chất lượng sản phẩm và trải nghiệm mua sắm của khách hàng.</p>
+                                <p>Mỗi sản phẩm trước khi giao đều được kiểm tra cẩn thận về chất lượng, ngoại quan và thông tin đơn hàng nhằm đảm bảo sản phẩm đến tay khách hàng trong tình trạng tốt nhất.</p>
+                                <p>Đội ngũ cửa hàng luôn sẵn sàng tư vấn lựa chọn mẫu mã, kích thước và chất liệu phù hợp với nhu cầu sử dụng. Trong quá trình sử dụng, khách hàng cũng có thể liên hệ với cửa hàng để được hỗ trợ hướng dẫn vệ sinh, làm sạch, bảo quản và giải đáp các thắc mắc liên quan theo chính sách hiện hành.</p>
+                                <p>Mọi chính sách hỗ trợ sau bán hàng được thực hiện theo quy định của cửa hàng tại từng thời điểm nhằm đảm bảo quyền lợi, mang đến sự an tâm và trải nghiệm mua sắm tuyệt vời nhất cho khách hàng.</p>
+                            </div>
+
+                            <h4 class="policy-title" style="font-size: 18px; margin-top: 10px;">Chi tiết cam kết dịch vụ</h4>
+                            <div class="policy-grid">
+                                <div class="policy-item">
+                                    <div class="policy-icon"><i class="fa fa-box-open"></i></div>
+                                    <div class="policy-content">
+                                        <h5>Kiểm tra sản phẩm trước khi giao</h5>
+                                        <p>Tất cả sản phẩm đều được kiểm tra kỹ về chất lượng, số lượng và tình trạng trước khi bàn giao đến khách hàng.</p>
+                                    </div>
+                                </div>
+                                <div class="policy-item">
+                                    <div class="policy-icon"><i class="fa fa-comments"></i></div>
+                                    <div class="policy-content">
+                                        <h5>Hỗ trợ tư vấn sản phẩm</h5>
+                                        <p>Đội ngũ nhân viên luôn sẵn sàng tư vấn về mẫu mã, chất liệu và kích thước để khách hàng lựa chọn sản phẩm phù hợp.</p>
+                                    </div>
+                                </div>
+                                <div class="policy-item">
+                                    <div class="policy-icon"><i class="fa fa-spa"></i></div>
+                                    <div class="policy-content">
+                                        <h5>Hỗ trợ chăm sóc sản phẩm</h5>
+                                        <p>Khách hàng có thể liên hệ cửa hàng để được hướng dẫn vệ sinh, bảo quản và chăm sóc sản phẩm trong quá trình sử dụng.</p>
+                                    </div>
+                                </div>
+                                <div class="policy-item">
+                                    <div class="policy-icon"><i class="fa fa-handshake"></i></div>
+                                    <div class="policy-content">
+                                        <h5>Chính sách hậu mãi</h5>
+                                        <p>Các chính sách hỗ trợ sau bán hàng được áp dụng theo quy định của cửa hàng nhằm mang đến trải nghiệm mua sắm thuận tiện và đáng tin cậy.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="tabs-4" role="tabpanel">
+                        <div class="container pb-4">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-8">
+                                    <div class="d-flex align-items-center mb-4 pb-3" style="border-bottom: 1px solid #e1e1e1;">
+                                        <h3 class="font-weight-bold m-0 mr-3">{{avgRating}}/5</h3>
+                                        <div class="text-warning h5 m-0 mr-2">
+                                            <i class="fa fa-star"></i>
+                                        </div>
+                                        <span class="text-muted">({{reviewCount}} Đánh giá)</span>
+                                    </div>
+                                    
+                                    {{#if reviews.length}}
+                                        {{#each reviews}}
+                                        <div class="mb-4 pb-4" style="border-bottom: 1px solid #f1f1f1;">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="mr-3">
+                                                    {{#if user.avatar}}
+                                                        <img src="{{user.avatar}}" alt="avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                                                    {{else}}
+                                                        <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #04334c; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                                            {{user.firstName.[0]}}
+                                                        </div>
+                                                    {{/if}}
+                                                </div>
+                                                <div>
+                                                    <div class="font-weight-bold text-dark">{{user.firstName}} {{user.lastName}}</div>
+                                                    <div class="text-warning small">
+                                                        {{#if (eq rating 5)}}
+                                                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                                                        {{/if}}
+                                                        {{#if (eq rating 4)}}
+                                                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i>
+                                                        {{/if}}
+                                                        {{#if (eq rating 3)}}
+                                                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                                                        {{/if}}
+                                                        {{#if (eq rating 2)}}
+                                                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                                                        {{/if}}
+                                                        {{#if (eq rating 1)}}
+                                                            <i class="fa fa-star"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i><i class="fa fa-star-o"></i>
+                                                        {{/if}}
+                                                        <span class="text-muted ml-2">{{formatDate createdAt}}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p class="text-dark mb-0 mt-2" style="font-size: 15px;">{{comment}}</p>
+                                        </div>
+                                        {{/each}}
+                                    {{else}}
+                                        <div class="text-center py-5 text-muted">
+                                            <i class="fa fa-comment-o" style="font-size: 40px; opacity: 0.5; margin-bottom: 10px;"></i>
+                                            <p>Chưa có đánh giá nào cho sản phẩm này.</p>
+                                        </div>
+                                    {{/if}}
+
+                                    {{#if (gt totalPages 1)}}
+                                    <div class="row mt-4">
+                                        <div class="col-lg-12">
+                                            <div class="product__pagination text-center">
+                                                {{#if (gt currentPage 1)}}
+                                                    <a href="/product-detail/{{product._id}}?page={{subtract currentPage 1}}#tabs-4"><i class="fa fa-angle-left"></i></a>
+                                                {{/if}}
+                                                
+                                                {{#each pages}}
+                                                    <a href="/product-detail/{{../product._id}}?page={{this.page}}#tabs-4" class="{{#if this.isCurrent}}active{{/if}}" style="{{#if this.isCurrent}}background: #04334c; color: #fff; border-color: #04334c;{{/if}}">{{this.page}}</a>
+                                                {{/each}}
+                                                
+                                                {{#if (lt currentPage totalPages)}}
+                                                    <a href="/product-detail/{{product._id}}?page={{add currentPage 1}}#tabs-4"><i class="fa fa-angle-right"></i></a>
+                                                {{/if}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {{/if}}
+
+                                    <script>
+                                        document.addEventListener("DOMContentLoaded", function() {
+                                            if (window.location.hash === '#tabs-4') {
+                                                $('html, body').animate({
+                                                    scrollTop: $(".custom-tabs-section").offset().top - 100
+                                                }, 500);
+                                                $('.custom-nav-tabs a[href="#tabs-4"]').tab('show');
+                                            }
+                                        });
+                                    </script>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <section class="related-products spad">
             <div class="container">
 
@@ -102,17 +360,16 @@
                             <div class="col-lg-3">
                                 <div class="product__item">
                                     <div class="product__item__pic set-bg"
-                                         data-setbg="{{image}}">
+                                         data-setbg="{{this.image}}">
                                         <div class="product__label">
+                                            
                                         </div>
                                         <ul class="product__item__pic__hover">
                                             <li>
-                                                <a href="/wishlist/add/{{_id}}">
-                                                    <i class="fa fa-heart {{#if inWishlist}}heart-active{{/if}}"></i>
-                                                </a>
+                                                <a href="/wishlist/add/{{this._id}}"><i class="fa fa-heart {{#if this.inWishlist}}heart-active{{/if}}"></i></a>
                                             </li>
                                         </ul>
-                                        <a href="/product-detail/{{_id}}" class="w-100 h-100 d-block"></a>
+                                        <a href="/product-detail/{{this._id}}" class="w-100 h-100 d-block"></a>
                                     </div>
                                     <div class="product__item__text">
                                         <h6>
@@ -121,10 +378,7 @@
                                             </a>
                                         </h6>
                                         <div class="product__item__price">
-                                            {{formatCurrency price}} VND
-                                        </div>
-                                        <div class="cart_add">
-                                            <a href="/product-detail/{{this._id}}">Chi tiết</a>
+                                            {{formatCurrency salePrice}} ₫
                                         </div>
                                     </div>
                                 </div>
@@ -137,3 +391,64 @@
         </section>
     </div>
 </section>
+
+<!-- Size Guide Modal -->
+<div class="modal fade" id="sizeGuideModal" tabindex="-1" role="dialog" aria-labelledby="sizeGuideModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-light border-0">
+        <h5 class="modal-title font-weight-bold" id="sizeGuideModalLabel">Bảng Quy Đổi Kích Cỡ (Size Guide)</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body p-4">
+        <h6 class="font-weight-bold mb-3" style="color: #04334c;"><i class="fa fa-ring mr-2"></i> Kích cỡ Nhẫn (Nhẫn Nữ / Nhẫn Nam)</h6>
+        <p class="small text-muted mb-3">Đo chu vi ngón tay hoặc đường kính nhẫn cũ để đối chiếu với bảng dưới đây.</p>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-striped text-center mb-0">
+                <thead style="background-color: #04334c; color: #ffffff;">
+                    <tr>
+                        <th>Size Nhẫn</th>
+                        <th>Đường kính (mm)</th>
+                        <th>Chu vi ngón tay (mm)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>6</td><td>14.0 mm</td><td>44.0 mm</td></tr>
+                    <tr><td>7</td><td>14.8 mm</td><td>46.5 mm</td></tr>
+                    <tr><td>8</td><td>15.2 mm</td><td>47.8 mm</td></tr>
+                    <tr><td>9</td><td>15.6 mm</td><td>49.0 mm</td></tr>
+                    <tr><td>10</td><td>16.0 mm</td><td>50.3 mm</td></tr>
+                    <tr><td>11</td><td>16.5 mm</td><td>51.8 mm</td></tr>
+                    <tr><td>12</td><td>16.8 mm</td><td>52.8 mm</td></tr>
+                    <tr><td>13</td><td>17.2 mm</td><td>54.0 mm</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h6 class="font-weight-bold mb-3 mt-2" style="color: #04334c;"><i class="fa fa-link mr-2"></i> Kích cỡ Dây chuyền & Vòng tay</h6>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped text-center mb-0">
+                <thead style="background-color: #04334c; color: #ffffff;">
+                    <tr>
+                        <th>Loại trang sức</th>
+                        <th>Size phổ biến</th>
+                        <th>Chiều dài tương ứng (cm)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td rowspan="2" class="align-middle">Dây chuyền Nữ</td><td>Tiêu chuẩn</td><td>40 cm - 45 cm</td></tr>
+                    <tr><td>Dài</td><td>50 cm - 60 cm</td></tr>
+                    <tr><td rowspan="2" class="align-middle">Vòng tay Nữ</td><td>Cổ tay nhỏ</td><td>15 cm - 16 cm</td></tr>
+                    <tr><td>Cổ tay vừa</td><td>17 cm - 19 cm</td></tr>
+                </tbody>
+            </table>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>

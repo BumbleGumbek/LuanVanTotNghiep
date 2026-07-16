@@ -28,23 +28,10 @@ const BrandSchema = new Schema({
             message: 'Brand code chỉ được chứa chữ in hoa (A-Z) và số (0-9).'
         }
     },
-
     description: {
         type: String,
-        default: '',
-        trim: true,
-        maxlength: 500
-    },
-
-    /*
-     * Quốc gia của thương hiệu (Brand Origin),
-     * không phải nơi sản xuất sản phẩm.
-     */
-    country: {
-        type: String,
-        default: '',
-        trim: true,
-        maxlength: 100
+        default: "",
+        trim: true
     },
 
     status: {

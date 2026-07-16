@@ -236,7 +236,7 @@
                         <div class="product-name">{{this.name}}</div>
                         <div class="product-meta">Kích cỡ: <span class="badge badge-light border">{{this.size}}</span></div>
                         <div class="price-qty">
-                            <span class="product-price">{{formatCurrency this.price_at_purchase}} VND</span>
+                            <span class="product-price">{{formatCurrency this.price_at_purchase}} ₫</span>
                             <span class="text-muted" style="font-size: 13px;">x{{this.quantity}}</span>
                         </div>
                     </div>
@@ -244,7 +244,7 @@
             {{/each}}
             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
                 <span class="font-weight-bold" style="font-size: 15px;">Tổng số tiền</span>
-                <span class="font-weight-bold text-danger" style="font-size: 18px;">{{formatCurrency order.totalPrice}} VND</span>
+                <span class="font-weight-bold text-danger" style="font-size: 18px;">{{formatCurrency order.totalPrice}} ₫</span>
             </div>
         </div>
 

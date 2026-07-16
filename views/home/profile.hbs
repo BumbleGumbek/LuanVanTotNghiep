@@ -1,52 +1,373 @@
-<section class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-6">
+<!-- ===========================
+    PROFILE PAGE
+=========================== -->
 
-            <div class="breadcrumb__text text-center mb-4">
-                <h2>Hồ sơ của tôi</h2>
-            </div>
+<link rel="stylesheet" href="/css/profile.css">
 
-            <div class="card-body">
-                <p>
-                    <strong>Tên:</strong>
-                    {{userProfile.firstName}}
-                </p>
+<div class="profile-page">
 
-                <p>
-                    <strong>Họ:</strong>
-                    {{userProfile.lastName}}
-                </p>
+    <!-- ================= HEADER ================= -->
 
-                <p>
-                    <strong>Số điện thoại:</strong>
-                    {{userProfile.phone}}
-                </p>
+    <div class="breadcrumb__text text-center mb-4 mt-2">
+        <h2>Hồ sơ của tôi</h2>
+    </div>
 
-                <p>
-                    <strong>Địa chỉ:</strong>
-                    {{userProfile.address}}
-                </p>
+    <!-- ================= CONTENT ================= -->
 
-                <p>
-                    <strong>Email:</strong>
-                    {{userProfile.email}}
-                </p>
+    <div class="container">
 
-                <div class="mt-4 d-flex">
+        <div class="row">
 
-                    <a href="/profile/edit"
-                       class="site-btn mr-3">
-                        Cập nhật thông tin
-                    </a>
+            <!-- ===========================================
+                    LEFT SIDE
+            ============================================ -->
 
-                    <a href="/change-password"
-                       class="site-btn">
-                        Đổi mật khẩu
-                    </a>
+            <div class="col-lg-8 mb-4">
+
+                <div class="profile-card h-100">
+
+                    <h3 class="profile-section-title" style="font-size: 28px; font-weight: bold; margin-bottom: 30px;">
+                        THÔNG TIN CÁ NHÂN
+                    </h3>
+
+                    <!-- Name -->
+
+                    <div class="profile-item">
+
+                        <div class="profile-icon">
+
+                            <svg
+                                    width="22"
+                                    height="22"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24">
+
+                                <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="1.5"
+                                        d="M16 7a4 4 0 11-8 0
+                                       4 4 0 018 0z
+                                       M12 14a7 7 0 00-7 7
+                                       h14a7 7 0 00-7-7z">
+                                </path>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="profile-info">
+
+                            <span class="profile-label">
+                                Họ và tên
+                            </span>
+
+                            <h5 class="profile-value">
+
+                                {{#if user.fullName}}
+                                    {{user.fullName}}
+                                {{else}}
+                                    {{userProfile.lastName}} {{userProfile.firstName}}
+                                {{/if}}
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Email -->
+
+                    <div class="profile-item">
+
+                        <div class="profile-icon">
+
+                            <svg
+                                    width="22"
+                                    height="22"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24">
+
+                                <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="1.5"
+                                        d="M3 8
+                                    l7.89 5.26
+                                    a2 2 0 002.22 0
+                                    L21 8
+                                    M5 19h14
+                                    a2 2 0 002-2V7
+                                    a2 2 0 00-2-2H5
+                                    a2 2 0 00-2 2v10
+                                    a2 2 0 002 2z">
+                                </path>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="profile-info">
+
+                            <span class="profile-label">
+                                Địa chỉ Email
+                            </span>
+
+                            <h5 class="profile-value">
+
+                                {{user.email}}
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Phone -->
+
+                    <div class="profile-item">
+
+                        <div class="profile-icon">
+
+                            <svg
+                                    width="22"
+                                    height="22"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24">
+
+                                <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="1.5"
+                                        d="M3 5
+                                    a2 2 0 012-2h3.28
+                                    a1 1 0 01.948.684
+                                    l1.498 4.493
+                                    a1 1 0 01-.502 1.21
+                                    l-2.257 1.13
+                                    a11.042 11.042 0
+                                    005.516 5.516
+                                    l1.13-2.257
+                                    a1 1 0 011.21-.502
+                                    l4.493 1.498
+                                    a1 1 0 01.684.949
+                                    V19
+                                    a2 2 0 01-2 2h-1
+                                    C9.716 21
+                                    3 14.284
+                                    3 6V5z">
+                                </path>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="profile-info">
+
+                            <span class="profile-label">
+                                Số điện thoại
+                            </span>
+
+                            {{#if user.phone}}
+
+                                <h5 class="profile-value">
+
+                                    {{user.phone}}
+
+                                </h5>
+
+                            {{else}}
+
+                                <h5 class="profile-empty">
+
+                                    Chưa cập nhật
+
+                                </h5>
+
+                            {{/if}}
+
+                        </div>
+
+                    </div>
+
+                    <!-- Address -->
+
+                    <div class="profile-item">
+
+                        <div class="profile-icon">
+
+                            <svg
+                                    width="22"
+                                    height="22"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24">
+
+                                <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="1.5"
+                                        d="M17.657
+                                    16.657
+                                    L13.414
+                                    20.9
+                                    a1.998
+                                    1.998
+                                    0
+                                    01-2.827
+                                    0
+                                    l-4.244-4.243
+                                    a8
+                                    8
+                                    0
+                                    1111.314
+                                    0z">
+                                </path>
+
+                                <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="1.5"
+                                        d="M15
+                                    11
+                                    a3
+                                    3
+                                    0
+                                    11-6
+                                    0
+                                    3
+                                    3
+                                    0
+                                    016
+                                    0z">
+                                </path>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="profile-info">
+
+                            <span class="profile-label">
+                                Địa chỉ giao hàng
+                            </span>
+
+                            {{#if user.address}}
+
+                                <h5 class="profile-value">
+
+                                    {{user.address}}
+
+                                </h5>
+
+                            {{else}}
+
+                                <h5 class="profile-empty">
+
+                                    Chưa cập nhật
+
+                                </h5>
+
+                            {{/if}}
+
+                        </div>
+
+                    </div>
 
                 </div>
+
+            </div>
+
+            <!-- ===========================================
+                    RIGHT SIDE
+            ============================================ -->
+
+            <div class="col-lg-4">
+
+                <div class="member-card h-100 d-flex flex-column justify-content-center">
+
+                    <div class="member-overlay">
+
+                        <img
+                                src="/img/logo.jpg"
+                                alt="Logo">
+
+                    </div>
+
+                    <div class="member-content">
+
+                        {{#if user.avatar}}
+
+                            <img
+                                    src="{{user.avatar}}"
+                                    class="member-logo"
+                                    style="width: 120px; height: 120px; object-fit: cover;"
+                                    alt="{{user.fullName}}">
+
+                        {{else}}
+
+                            <img
+                                    src="/img/logo.jpg"
+                                    class="member-logo"
+                                    style="width: 120px; height: 120px; object-fit: cover;"
+                                    alt="Logo">
+
+                        {{/if}}
+                        <h3 class="text-white">
+                            Thành viên Luna
+                        </h3>
+
+                        <p class="text-white">
+                            Trải nghiệm những ưu đãi độc quyền
+                            dành riêng cho bạn.
+                        </p>
+
+                        <div class="mt-4 d-flex flex-column mx-auto" style="width: 95%;">
+                            <a href="/profile/edit" class="site-btn mb-3 btn-black-yellow text-center" style="background-color: black; color: white; width: 100%; white-space: nowrap;">
+                                Cập nhật thông tin
+                            </a>
+                            <a href="/change-password" class="site-btn btn-white-black text-center" style="background-color: white; color: black; width: 100%; white-space: nowrap;">
+                                Đổi mật khẩu
+                            </a>
+                        </div>
+                        <style>
+                            .btn-black-yellow:hover {
+                                background-color: #cda556 !important;
+                                color: white !important;
+                                border-color: #cda556 !important;
+                            }
+                            .btn-white-black:hover {
+                                background-color: black !important;
+                                color: white !important;
+                                border-color: black !important;
+                            }
+                        </style>
+
+                    </div>
+
+                </div>
+
             </div>
 
         </div>
+
     </div>
-</section>
+
+</div>
+
+<link rel="stylesheet" href="/css/profile.css">
+
+<script src="/js/profile.js"></script>
+
+
+
+
+
+
+
+
+
+

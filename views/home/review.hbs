@@ -66,7 +66,7 @@
                                     <p class="text-dark bg-white p-3 border rounded mb-0">{{this.review.comment}}</p>
                                     <div class="mt-3">
                                         <a href="/product-detail/{{this.product_id}}"
-                                           class="btn btn-outline-primary btn-sm">
+                                           class="btn btn-outline-success btn-sm">
                                             <i class="fa fa-eye"></i>
                                             Xem sản phẩm
                                         </a>
@@ -116,14 +116,14 @@
                                 <li>
                                     <samp>{{quantity}} x </samp>
                                     {{name}}
-                                    <span>{{formatCurrency price_at_purchase}} VND</span>
+                                    <span>{{formatCurrency price_at_purchase}} ₫</span>
                                 </li>
                             {{/each}}
                         </ul>
                         <ul class="checkout__total__all">
                             <li>
                                 Tổng tiền
-                                <span>{{formatCurrency order.totalPrice}} VND</span>
+                                <span>{{formatCurrency order.totalPrice}} ₫</span>
                             </li>
                         </ul>
                     </div>
