@@ -1,0 +1,192 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-transparent p-0 mb-3">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/purchase-order">Đơn đặt hàng mua (PO)</a></li>
+        <li class="breadcrumb-item"><a href="/admin/purchase-order/{{purchaseOrder._id}}">{{purchaseOrder.purchaseOrderCode}}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nhập kho</li>
+    </ol>
+</nav>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h5 class="m-0 font-weight-bold text-primary">Định giá PO - {{purchaseOrder.purchaseOrderCode}}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3 pb-3 border-bottom text-muted" style="font-size: 14px;">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Nhà cung cấp (Supplier):</strong> {{purchaseOrder.supplier.name}}</p>
+                <p class="mb-1"><strong>Mã PO:</strong> {{purchaseOrder.purchaseOrderCode}}</p>
+                <p class="mb-0"><strong>Trạng thái:</strong> 
+                    <span class="badge badge-secondary">Chờ định giá</span>
+                </p>
+            </div>
+            <div class="col-md-6 text-right">
+                <p class="mb-1"><strong>Ngày tạo:</strong> {{formatDate purchaseOrder.createdAt}}</p>
+            </div>
+        </div>
+
+        <form action="/admin/purchase-order/{{purchaseOrder._id}}/pricing" method="POST" id="pricingForm">
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-hover align-middle text-center">
+                    <thead class="thead-light">
+                        <tr>
+                            <th width="5%">STT</th>
+                            <th width="20%">Tên sản phẩm</th>
+                            <th width="10%">SKU</th>
+                            <th width="10%">S.L Đặt</th>
+                            <th width="10%">S.L Nhận</th>
+                            <th width="10%">Giá vốn (đ)</th>
+                            <th width="10%">Ghi chú Kho</th>
+                            <th width="10%">Markup (%)</th>
+                            <th width="15%">Giá bán (đ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each purchaseOrder.items}}
+                            <tr>
+                                <td>{{add @index 1}}</td>
+                                <td class="text-left">
+                                    <div class="d-flex align-items-center">
+                                        {{#if this.images.[0]}}
+                                            <img src="{{this.images.[0]}}" alt="{{this.productName}}" class="img-thumbnail mr-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                        {{else}}
+                                            <div class="bg-light border mr-2 d-flex justify-content-center align-items-center text-muted" style="width: 50px; height: 50px;">
+                                                <i class="fa fa-image"></i>
+                                            </div>
+                                        {{/if}}
+                                        <div>
+                                            <div class="font-weight-bold text-dark">{{this.productName}}</div>
+                                            {{#if this.size}}
+                                                <small class="text-muted">Size: {{this.size}}</small>
+                                            {{/if}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{#if this.product}}{{this.product.sku}}{{else}}<em class="text-muted">(Chờ cấp)</em>{{/if}}</td>
+                                <td>{{this.quantityOrdered}}</td>
+                                <td class="font-weight-bold text-primary">{{this.quantityReceived}}</td>
+                                <td class="text-danger font-weight-bold">
+                                    {{formatCurrency this.purchasePrice}}
+                                </td>
+                                <td class="text-left text-muted" style="font-size: 13px;">
+                                    {{this.warehouseNote}}
+                                </td>
+                                <td>
+                                    <!-- Markup Input -->
+                                    <input type="number" 
+                                           class="form-control text-center markup-input" 
+                                           name="items[{{@index}}][markup]" 
+                                           value="{{../defaultMarkupPercent}}" 
+                                           min="0"
+                                           step="1"
+                                           data-index="{{@index}}"
+                                           data-purchase-price="{{this.purchasePrice}}">
+                                </td>
+                                <td>
+                                    <!-- Sale Price Input -->
+                                    <input type="number" 
+                                           class="form-control text-right sale-price-input" 
+                                           name="items[{{@index}}][salePrice]" 
+                                           value="" 
+                                           min="{{this.purchasePrice}}"
+                                           step="1000"
+                                           data-quantity="{{this.quantityReceived}}"
+                                           required
+                                           data-index="{{@index}}">
+                                    <input type="hidden" name="items[{{@index}}][itemId]" value="{{this._id}}">
+                                </td>
+                            </tr>
+                        {{/each}}
+                        {{#if purchaseOrder.warehouseNote}}
+                            <tr class="bg-light">
+                                <td colspan="9" class="text-left">
+                                    <strong>Ghi chú chung từ kho:</strong> 
+                                    <span class="text-danger">{{purchaseOrder.warehouseNote}}</span>
+                                </td>
+                            </tr>
+                        {{/if}}
+                        <tr class="bg-light font-weight-bold">
+                            <td colspan="5" class="text-right">TỔNG CỘNG:</td>
+                            <td class="text-danger" id="totalPurchaseCost">0 đ</td>
+                            <td colspan="2"></td>
+                            <td class="text-success" id="totalSaleRevenue">0 đ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end mb-4">
+                <a href="/admin/purchase-order/{{purchaseOrder._id}}" class="btn btn-secondary mr-2">
+                    <i class="fa fa-arrow-left mr-1"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-primary font-weight-bold px-4">
+                    <i class="fa fa-check mr-1"></i> Duyệt & Nhập kho
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const markupInputs = document.querySelectorAll('.markup-input');
+    const salePriceInputs = document.querySelectorAll('.sale-price-input');
+    
+    // Initialize default Sale Price based on Markup
+    markupInputs.forEach(input => {
+        const index = input.getAttribute('data-index');
+        const purchasePrice = parseFloat(input.getAttribute('data-purchase-price')) || 0;
+        const salePriceInput = document.querySelector(`.sale-price-input[data-index="${index}"]`);
+        
+        if (purchasePrice > 0) {
+            const markupVal = parseFloat(input.value) || 0;
+            const autoSalePrice = purchasePrice + (purchasePrice * markupVal / 100);
+            salePriceInput.value = Math.round(autoSalePrice);
+        }
+    });
+
+    // When Markup changes, Auto calculate SalePrice
+    markupInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            const index = this.getAttribute('data-index');
+            const purchasePrice = parseFloat(this.getAttribute('data-purchase-price')) || 0;
+            const salePriceInput = document.querySelector(`.sale-price-input[data-index="${index}"]`);
+            
+            const markupVal = parseFloat(this.value);
+            if (!isNaN(markupVal) && markupVal >= 0) {
+                const newSalePrice = purchasePrice + (purchasePrice * markupVal / 100);
+                salePriceInput.value = Math.round(newSalePrice);
+                calculateTotals();
+            }
+        });
+    });
+
+    // Listen to manual SalePrice changes to update total
+    salePriceInputs.forEach(input => {
+        input.addEventListener('input', calculateTotals);
+    });
+
+    function calculateTotals() {
+        let totalPurchase = 0;
+        let totalSale = 0;
+        
+        salePriceInputs.forEach(input => {
+            const index = input.getAttribute('data-index');
+            const qty = parseFloat(input.getAttribute('data-quantity')) || 0;
+            const markupInput = document.querySelector(`.markup-input[data-index="${index}"]`);
+            const purchasePrice = parseFloat(markupInput.getAttribute('data-purchase-price')) || 0;
+            
+            totalPurchase += purchasePrice * qty;
+            
+            const salePrice = parseFloat(input.value) || 0;
+            totalSale += salePrice * qty;
+        });
+
+        document.getElementById('totalPurchaseCost').innerText = new Intl.NumberFormat('vi-VN').format(totalPurchase) + ' đ';
+        document.getElementById('totalSaleRevenue').innerText = new Intl.NumberFormat('vi-VN').format(totalSale) + ' đ';
+    }
+
+    // Initial calculation
+    calculateTotals();
+});
+</script>

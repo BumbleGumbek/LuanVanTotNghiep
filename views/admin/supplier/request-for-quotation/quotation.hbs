@@ -70,6 +70,7 @@
                                     {{/each}}
                                 </td>
                                 <td class="text-center font-weight-bold">{{size}}</td>
+                                <td class="text-center">{{quantityRequested}}</td>
                                 <td class="text-right text-danger font-weight-bold">{{formatCurrency proposedPurchasePrice}}</td>
                                 <td class="text-center">
                                     {{#if canSupply}}
@@ -190,14 +191,14 @@
                             <th>STT</th>
                             <th width="8%">Hình ảnh</th>
                             <th width="15%">Tên SP đề xuất <span class="text-danger">*</span></th>
-                            <th width="8%">Size <span class="text-danger">*</span></th>
+                            <th >Size <span class="text-danger">*</span></th>
                             <th>Số lượng<span class="text-danger">*</span></th>
                             <th width="10%">Phân loại<span class="text-danger">*</span></th>
                             <th>Giá nhập <span class="text-danger">*</span></th>
                             <th>Thành tiền</th>
                             <th width="20%">Mô tả</th>
                             <th>Trạng thái</th>
-                            <th width="4%"></th>
+                            <th></th>
                         </tr>
                         </thead>
                     {{#if allowCreateProducts}}
@@ -307,18 +308,31 @@
                                     <span class="badge badge-light border">{{size}}</span>
                                     <input type="hidden" name="items[{{@index}}][size]" value="{{size}}">
                                 </td>
-                                <td class="align-middle text-center">
-                                    {{quantityRequested}}
+                                <td class="align-middle">
+                                    <input type="number" name="items[{{@index}}][quantityRequested]" class="form-control form-control-sm text-center quantity-requested" value="{{quantityRequested}}" min="1" required>
                                 </td>
                                 <td class="align-middle">
                                     <div class="text-muted" style="font-size: 12px; line-height: 1.5;">
-                                        <div class="mb-1"><i class="fa fa-tag mr-1"></i><strong>Thương hiệu:</strong> {{brand.name}}</div>
-                                        <div class="mb-1"><i class="fa fa-folder-open mr-1"></i><strong>Danh mục:</strong> {{category.name}}</div>
-                                        <div class="mb-1"><i class="fa fa-cube mr-1"></i><strong>Chât liệu:</strong> {{material}}</div>
+                                        <div class="mb-1"><i class="fa fa-tag mr-1"></i><strong>Thương hiệu:</strong>
+                                            {{#each ../brands}}{{#if (eq _id ../brand)}}{{name}}{{/if}}{{/each}}
+                                        </div>
+                                        <div class="mb-1"><i class="fa fa-folder-open mr-1"></i><strong>Danh mục:</strong>
+                                            {{#each ../categories}}{{#if (eq _id ../category)}}{{name}}{{/if}}{{/each}}
+                                        </div>
+                                        <div class="mb-1"><i class="fa fa-cube mr-1"></i><strong>Chất liệu:</strong> {{material}}</div>
                                         <div><i class="fa fa-filter mr-1"></i><strong>Bộ lọc:</strong> {{join filters ','}}</div>
                                     </div>
-                                    <input type="hidden" name="items[{{@index}}][brand]" value="{{brand._id}}">
-                                    <input type="hidden" name="items[{{@index}}][category]" value="{{category._id}}">
+                                    <input type="hidden" name="items[{{@index}}][brand]" value="{{brand}}">
+                                    {{#if category}}
+                                    <input type="hidden" name="items[{{@index}}][category]" value="{{category}}">
+                                    {{else}}
+                                    <select name="items[{{@index}}][category]" class="form-control form-control-sm mt-1" required>
+                                        <option value="">-- Chọn Danh Mục --</option>
+                                        {{#each ../categories}}
+                                        <option value="{{_id}}">{{name}}</option>
+                                        {{/each}}
+                                    </select>
+                                    {{/if}}
                                     <input type="hidden" name="items[{{@index}}][material]" value="{{material}}">
                                     <input type="hidden" name="items[{{@index}}][filters]" value="{{join filters ','}}">
                                 </td>

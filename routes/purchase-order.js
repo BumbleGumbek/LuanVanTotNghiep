@@ -583,163 +583,23 @@ router.post("/:id/check", hasRole("admin", "warehouse"), async function (req, re
             } else {
                 item.status = "Received";
             }
-
-            // Tăng tồn kho variant của Product
-            if (received > 0) {
-
-                if (!item.product) {
-
-                    // Với General RFQ, thử tìm Product đã tồn tại
-                    const existingProduct = await Product.findOne({
-                        name: item.productName,
-                        brand: item.brand,
-                        category: item.category,
-                        material: item.material
-                    });
-
-                    if (existingProduct) {
-                        item.product = existingProduct._id;
-                    }
-
-                }
-
-                if (item.product) {
-
-                    // Product đã tồn tại
-                    const updated = await Product.updateOne(
-                        {
-                            _id: item.product,
-                            "variants.size": item.size
-                        },
-                        {
-                            $inc: {
-                                "variants.$.quantity": received
-                            }
-                        }
-                    );
-
-                    if (updated.matchedCount === 0) {
-                        await Product.updateOne(
-                            {
-                                _id: item.product
-                            },
-                            {
-                                $push: {
-                                    variants: {
-                                        size: item.size,
-                                        quantity: received
-                                    }
-                                }
-                            }
-                        );
-                    }
-
-                    const product = await Product.findById(item.product);
-
-                    if (product) {
-
-                        product.purchasePrice = item.purchasePrice;
-
-                        if (item.images && item.images.length > 0) {
-
-                            if (!product.image || product.image === "/uploads/default.jpg") {
-                                product.image = item.images[0];
-                            }
-
-                            if (!product.images) {
-                                product.images = [];
-                            }
-
-                            for (const img of item.images) {
-                                if (!product.images.includes(img)) {
-                                    product.images.push(img);
-                                }
-                            }
-                        }
-
-                        await product.save();
-                    }
-
-                } else {
-
-                    // Product chưa tồn tại -> tạo mới
-                    const product = new Product({
-                        sku: await generateSKU(),
-                        name: item.productName,
-                        description: item.description || "",
-                        shortDescription: item.shortDescription || "",
-                        purchasePrice: item.purchasePrice,
-                        salePrice: item.purchasePrice * DEFAULT_MARKUP,
-                        image:
-                            item.images && item.images.length
-                                ? item.images[0]
-                                : "/uploads/default.jpg",
-                        images: item.images || [],
-                        category: item.category,
-                        brand: item.brand,
-                        supplier: purchaseOrder.supplier,
-                        material: item.material || "",
-                        filters: item.filters || [],
-                        lowStockThreshold: 5,
-                        variants: [
-                            {
-                                size: item.size,
-                                quantity: received
-                            }
-                        ]
-                    });
-
-                    await product.save();
-
-                    item.product = product._id;
-                }
-                // Sinh mã nhập kho
-                const today = new Date();
-                const dateStr =
-                    today.getFullYear().toString() +
-                    String(today.getMonth() + 1).padStart(2, "0") +
-                    String(today.getDate()).padStart(2, "0");
-
-                const totalImports = await StockImport.countDocuments();
-                const generatedCode =
-                    `SI-${dateStr}-${String(totalImports + 1).padStart(3, "0")}`;
-
-                // Tạo Stock Import
-                const stockImport = new StockImport({
-                    importCode: generatedCode,
-                    product: item.product,
-                    supplier: purchaseOrder.supplier,
-                    purchaseOrder: purchaseOrder._id,
-                    size: item.size,
-                    quantity: received,
-                    purchasePrice: item.purchasePrice,
-                    note:
-                        item.warehouseNote || "",
-                    importedBy: req.user._id,
-                    importDate: new Date()
-                });
-                await stockImport.save();
-            }
         }
 
         purchaseOrder.isShortage = isShortage;
         purchaseOrder.warehouseNote = req.body.warehouseNote || "";
-        purchaseOrder.status = "Imported";
-        purchaseOrder.importedBy = req.user._id;
-        purchaseOrder.importDate = new Date();
+        purchaseOrder.status = "WaitingForPricing";
 
-        // Đơn giản hóa lịch sử: chỉ ghi nhận Đã nhập kho
         purchaseOrder.history.push({
-            action: "Đã nhập kho",
+            action: "Đã kiểm hàng, chờ định giá",
             description: isShortage
-                ? "Kho đã nhập hàng nhưng còn thiếu số lượng."
-                : "Kho đã nhập đầy đủ hàng.",
+                ? "Kho đã nhận hàng nhưng còn thiếu số lượng."
+                : "Kho đã nhận đầy đủ hàng.",
             user: req.user._id,
             role: req.user.role
         });
 
         await purchaseOrder.save();
-        req.flash("success_message", "Xác nhận nhập kho thành công.");
+        req.flash("success_message", "Xác nhận kiểm hàng thành công. Đơn hàng đang chờ định giá.");
         res.redirect(`/admin/purchase-order/${purchaseOrder._id}`);
     } catch (err) {
         next(err);
@@ -747,5 +607,250 @@ router.post("/:id/check", hasRole("admin", "warehouse"), async function (req, re
 });
 
 
+
+/* [GET] /admin/purchase-order/:id/pricing */
+router.get("/:id/pricing", hasRole("admin", "store_manager"), async function (req, res, next) {
+    try {
+        const purchaseOrder = await PurchaseOrder.findById(req.params.id)
+            .populate("supplier")
+            .populate("items.brand")
+            .populate("items.category")
+            .populate("items.product")
+            .lean();
+
+        if (!purchaseOrder) {
+            req.flash("error_message", "Không tìm thấy đơn đặt hàng.");
+            return res.redirect("/admin/purchase-order");
+        }
+
+        if (purchaseOrder.status !== "WaitingForPricing") {
+            req.flash("error_message", "Đơn hàng này không ở trạng thái chờ định giá.");
+            return res.redirect(`/admin/purchase-order/${purchaseOrder._id}`);
+        }
+
+        res.render("admin/purchase-order/pricing", {
+            layout: "admin",
+            title: "Định giá & Nhập kho",
+            purchaseOrder: purchaseOrder,
+            defaultMarkupPercent: Math.round((DEFAULT_MARKUP - 1) * 100)
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+/* [POST] /admin/purchase-order/:id/pricing */
+router.post("/:id/pricing", hasRole("admin", "store_manager"), async function (req, res, next) {
+    let purchaseOrder;
+    // Arrays for manual rollback tracking
+    const createdProducts = [];
+    const createdStockImports = [];
+    const updatedProductVariants = [];
+    
+    try {
+        purchaseOrder = await PurchaseOrder.findById(req.params.id);
+        
+        if (!purchaseOrder) {
+            req.flash("error_message", "Không tìm thấy đơn đặt hàng.");
+            return res.redirect("/admin/purchase-order");
+        }
+        if (purchaseOrder.status !== "WaitingForPricing") {
+            req.flash("error_message", "Đơn hàng này không ở trạng thái chờ định giá.");
+            return res.redirect(`/admin/purchase-order/${purchaseOrder._id}`);
+        }
+
+        const itemsInput = req.body.items || {};
+        
+        // Map from client: ONLY TRUST itemId and salePrice
+        const salePriceMap = {};
+        for (const input of Object.values(itemsInput)) {
+            if (input && input.itemId && input.salePrice !== undefined) {
+                salePriceMap[input.itemId.toString()] = Number(input.salePrice);
+            }
+        }
+
+        // 1. Validation Pass
+        for (let i = 0; i < purchaseOrder.items.length; i++) {
+            const item = purchaseOrder.items[i];
+            const purchasePrice = item.purchasePrice || 0;
+            const quantityReceived = item.quantityReceived || 0;
+            const salePrice = salePriceMap[item._id.toString()];
+
+            if (quantityReceived > 0) {
+                if (salePrice === undefined || isNaN(salePrice) || salePrice < purchasePrice) {
+                    req.flash("error_message", `Giá bán của sản phẩm ${item.productName} không hợp lệ hoặc nhỏ hơn giá vốn.`);
+                    return res.redirect(`/admin/purchase-order/${req.params.id}/pricing`);
+                }
+            }
+        }
+
+        // 2. Processing Pass
+        for (let i = 0; i < purchaseOrder.items.length; i++) {
+            const item = purchaseOrder.items[i];
+            const quantityReceived = item.quantityReceived || 0;
+            const purchasePrice = item.purchasePrice || 0;
+            const salePrice = salePriceMap[item._id.toString()];
+
+            if (quantityReceived > 0) {
+                let productDoc;
+
+                if (!item.product) {
+                    const existingProduct = await Product.findOne({
+                        name: item.productName,
+                        brand: item.brand,
+                        category: item.category,
+                        material: item.material
+                    });
+                    if (existingProduct) {
+                        item.product = existingProduct._id;
+                    }
+                }
+
+                if (item.product) {
+                    // Update existing Product
+                    productDoc = await Product.findById(item.product);
+                    if (productDoc) {
+                        let tempVariantUpdate = null;
+                        const variantIndex = productDoc.variants.findIndex(v => v.size === item.size);
+                        if (variantIndex > -1) {
+                            productDoc.variants[variantIndex].quantity += quantityReceived;
+                            tempVariantUpdate = {
+                                productId: productDoc._id,
+                                size: item.size,
+                                quantityAdded: quantityReceived,
+                                isNewVariant: false
+                            };
+                        } else {
+                            productDoc.variants.push({
+                                size: item.size,
+                                quantity: quantityReceived
+                            });
+                            tempVariantUpdate = {
+                                productId: productDoc._id,
+                                size: item.size,
+                                quantityAdded: quantityReceived,
+                                isNewVariant: true
+                            };
+                        }
+
+                        productDoc.purchasePrice = purchasePrice;
+                        productDoc.salePrice = salePrice;
+
+                        if (item.images && item.images.length > 0) {
+                            if (!productDoc.image || productDoc.image === "/uploads/default.jpg") {
+                                productDoc.image = item.images[0];
+                            }
+                            if (!productDoc.images) {
+                                productDoc.images = [];
+                            }
+                            for (const img of item.images) {
+                                if (!productDoc.images.includes(img)) {
+                                    productDoc.images.push(img);
+                                }
+                            }
+                        }
+                        await productDoc.save();
+                        
+                        // Push into rollback list ONLY AFTER DB commit is successful
+                        if (tempVariantUpdate) {
+                            updatedProductVariants.push(tempVariantUpdate);
+                        }
+                    }
+                } else {
+                    // Create new Product
+                    productDoc = new Product({
+                        sku: await generateSKU(),
+                        name: item.productName,
+                        description: item.description || "",
+                        shortDescription: item.shortDescription || "",
+                        purchasePrice: purchasePrice,
+                        salePrice: salePrice,
+                        image: item.images && item.images.length ? item.images[0] : "/uploads/default.jpg",
+                        images: item.images || [],
+                        category: item.category,
+                        brand: item.brand,
+                        supplier: purchaseOrder.supplier,
+                        material: item.material || "",
+                        filters: item.filters || [],
+                        lowStockThreshold: 5,
+                        variants: [{ size: item.size, quantity: quantityReceived }]
+                    });
+
+                    await productDoc.save();
+                    createdProducts.push(productDoc._id);
+                    item.product = productDoc._id;
+                }
+
+                // Create StockImport
+                const today = new Date();
+                const dateStr = today.getFullYear().toString() + String(today.getMonth() + 1).padStart(2, "0") + String(today.getDate()).padStart(2, "0");
+                const totalImports = await StockImport.countDocuments();
+                const generatedCode = `SI-${dateStr}-${String(totalImports + 1).padStart(3, "0")}`;
+
+                const stockImport = new StockImport({
+                    importCode: generatedCode,
+                    product: item.product,
+                    supplier: purchaseOrder.supplier,
+                    purchaseOrder: purchaseOrder._id,
+                    size: item.size,
+                    quantity: quantityReceived,
+                    purchasePrice: purchasePrice,
+                    note: item.warehouseNote || "",
+                    importedBy: req.user._id,
+                    importDate: new Date()
+                });
+                await stockImport.save();
+                createdStockImports.push(stockImport._id);
+            }
+        }
+
+        // Finalize PO
+        purchaseOrder.status = "Imported";
+        purchaseOrder.importedBy = req.user._id;
+        purchaseOrder.importDate = new Date();
+        purchaseOrder.history.push({
+            action: "Đã định giá và nhập kho",
+            description: "Store Manager đã chốt giá bán và chính thức đưa hàng vào kho.",
+            user: req.user._id,
+            role: req.user.role
+        });
+
+        await purchaseOrder.save();
+        await logAdminAction(req, 'Pricing', 'Chốt giá', purchaseOrder._id, `Chốt giá và Nhập kho PO ${purchaseOrder.poCode}`);
+        await logAdminAction(req, 'Stock Import', 'Nhập kho', purchaseOrder._id, `Đã hoàn tất nhập kho PO ${purchaseOrder.poCode}`);
+        req.flash("success_message", "Đã điều chỉnh giá và nhập kho thành công.");
+        res.redirect(`/admin/purchase-order/${purchaseOrder._id}`);
+
+    } catch (err) {
+        // MANUAL ROLLBACK
+        try {
+            if (createdStockImports.length > 0) {
+                await StockImport.deleteMany({ _id: { $in: createdStockImports } });
+            }
+            if (createdProducts.length > 0) {
+                await Product.deleteMany({ _id: { $in: createdProducts } });
+            }
+            for (const update of updatedProductVariants) {
+                if (update.isNewVariant) {
+                    await Product.updateOne(
+                        { _id: update.productId },
+                        { $pull: { variants: { size: update.size } } }
+                    );
+                } else {
+                    await Product.updateOne(
+                        { _id: update.productId, "variants.size": update.size },
+                        { $inc: { "variants.$.quantity": -update.quantityAdded } }
+                    );
+                }
+            }
+        } catch (rollbackErr) {
+            console.error("Rollback Failed!", rollbackErr);
+        }
+
+        console.error("Pricing Error:", err);
+        req.flash("error_message", "Đã xảy ra lỗi trong quá trình định giá: " + err.message);
+        res.redirect(`/admin/purchase-order/${req.params.id}/pricing`);
+    }
+});
 
 module.exports = router;

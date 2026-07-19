@@ -53,7 +53,7 @@
                                     {{#if (eq quotationStatus 'Selected')}}Đã chọn{{else}}{{#if (eq quotationStatus 'Rejected')}}Từ chối{{else}}{{#if (eq quotationStatus 'Draft')}}Bản nháp{{else}}Đã gửi{{/if}}{{/if}}{{/if}}
                                 </span>
                                 {{#if poStatus}}
-                                    <span class="badge badge-pill badge-{{#if (eq poStatus 'PendingConfirmation')}}warning{{else}}{{#if (eq poStatus 'Confirmed')}}info{{else}}{{#if (eq poStatus 'Delivered')}}primary{{else}}{{#if (eq poStatus 'Imported')}}success{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}} ml-1">
+                                    <span class="badge badge-pill badge-{{#if (eq poStatus 'PendingConfirmation')}}warning{{else}}{{#if (eq poStatus 'Confirmed')}}info{{else}}{{#if (eq poStatus 'Delivered')}}primary{{else}}{{#if (eq poStatus 'WaitingForPricing')}}secondary{{else}}{{#if (eq poStatus 'Imported')}}success{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}} ml-1">
                                         PO: {{translateStatus poStatus}}
                                     </span>
                                 {{/if}}

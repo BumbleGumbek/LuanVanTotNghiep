@@ -47,6 +47,7 @@
                         <option value="PendingConfirmation" {{#if (eq selectedStatus 'PendingConfirmation')}}selected{{/if}}>Chờ xác nhận</option>
                         <option value="Confirmed" {{#if (eq selectedStatus 'Confirmed')}}selected{{/if}}>Đã xác nhận</option>
                         <option value="Delivered" {{#if (eq selectedStatus 'Delivered')}}selected{{/if}}>Đã giao hàng</option>
+                        <option value="WaitingForPricing" {{#if (eq selectedStatus 'WaitingForPricing')}}selected{{/if}}>Chờ định giá</option>
                         <option value="Imported" {{#if (eq selectedStatus 'Imported')}}selected{{/if}}>Đã nhập kho</option>
                         <option value="Completed" {{#if (eq selectedStatus 'Completed')}}selected{{/if}}>Đã hoàn thành</option>
                         <option value="Cancelled" {{#if (eq selectedStatus 'Cancelled')}}selected{{/if}}>Đã hủy</option>
@@ -87,7 +88,7 @@
                                     <span class="badge badge-primary">Đã giao hàng</span>
                                 {{/if}}
                             {{else}}
-                                <span class="badge badge-{{#if (eq status 'PendingConfirmation')}}warning{{else}}{{#if (eq status 'Confirmed')}}info{{else}}{{#if (eq status 'Imported')}}success{{else}}{{#if (eq status 'Completed')}}success{{else}}{{#if (eq status 'Cancelled')}}danger{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}">
+                                <span class="badge badge-{{#if (eq status 'PendingConfirmation')}}warning{{else}}{{#if (eq status 'Confirmed')}}info{{else}}{{#if (eq status 'Delivered')}}primary{{else}}{{#if (eq status 'WaitingForPricing')}}secondary{{else}}{{#if (eq status 'Imported')}}success{{else}}{{#if (eq status 'Completed')}}success{{else}}{{#if (eq status 'Cancelled')}}danger{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}">
                                     {{translateStatus status ../user.role}}
                                 </span>
                             {{/if}}

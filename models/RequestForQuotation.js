@@ -35,6 +35,11 @@ const RequestForQuotationItemSchema = new Schema({
             ref: "Brand",
             required: true
         },
+        category: {
+            type: Schema.Types.ObjectId,
+            ref: "Category",
+            required: true
+        },
         shortDescription: {
             type: String,
             default: "" // Không bắt buộc nhập

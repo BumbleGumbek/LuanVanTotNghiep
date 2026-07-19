@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 
 const RequestForQuotation = require("../models/RequestForQuotation");
 const Quotation = require("../models/Quotation");
@@ -66,12 +67,25 @@ router.get(
                     .populate("brand")
                     .populate("category")
                     .sort({ name: 1 })
-                    .lean()).map(product => ({
-                        ...product,
-                        brandId: product.brand ? product.brand._id.toString() : "",
-                        categoryId: product.category ? product.category._id.toString() : "",
-                        initialSize: product.variants && product.variants.length ? product.variants[0].size : ""
-                    }))
+                    .lean()).map(product => {
+                        let lowestQuantitySize = "";
+                        if (product.variants && product.variants.length > 0) {
+                            let lowest = product.variants[0];
+                            for (let i = 1; i < product.variants.length; i++) {
+                                if (product.variants[i].quantity < lowest.quantity) {
+                                    lowest = product.variants[i];
+                                }
+                            }
+                            lowestQuantitySize = lowest.size;
+                        }
+
+                        return {
+                            ...product,
+                            brandId: product.brand ? product.brand._id.toString() : "",
+                            categoryId: product.category ? product.category._id.toString() : "",
+                            lowestQuantitySize: lowestQuantitySize
+                        };
+                    })
                 : [];
 
             const Category = require("../models/Category");
@@ -368,7 +382,7 @@ router.post("/create", hasRole("admin", "store_manager"), async function (req, r
                 items = req.body.items;
             }
 
-            await RequestForQuotation.create({
+            const newRFQ = await RequestForQuotation.create({
                 requestCode: rfqCode,
                 requestType,
                 title,
@@ -379,9 +393,10 @@ router.post("/create", hasRole("admin", "store_manager"), async function (req, r
                 createdBy: req.user._id,
                 items: items
             });
+            await logAdminAction(req, 'RFQ', 'Tạo', newRFQ._id, `Tạo RFQ ${newRFQ.requestCode}`);
             req.flash(
                 "success_message",
-                "Request For Quotation created successfully."
+                "Yêu cầu báo giá đã được tạo thành công."
             );
             res.redirect("/admin/request-for-quotation");
         } catch (err) {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>In Phiếu Nhập Kho</title>
+    <title>{{#if isWarehouse}}In Phiếu Kiểm Hàng{{else}}In Đơn Đặt Hàng{{/if}}</title>
     <link rel="stylesheet" href="/css/app-light.css" id="lightTheme">
 </head>
 <body onload="window.print()">
@@ -43,7 +43,7 @@
         <!-- Title -->
         <div class="receipt-title">
             {{#if isWarehouse}}
-                PHIẾU NHẬP KHO
+                PHIẾU KIỂM HÀNG
             {{else}}
                 ĐƠN ĐẶT HÀNG (PURCHASE ORDER)
             {{/if}}
@@ -61,18 +61,31 @@
         <!-- Info -->
         <div class="mb-4" style="font-size: 15px; line-height: 1.8;">
             <div class="row">
+                {{#if isWarehouse}}
                 <div class="col-12">
-                    - Họ tên người giao hàng: <strong>{{#if order.supplier.name}}{{order.supplier.name}}{{else}}......................................................{{/if}}</strong>
+                    - Người giao hàng: <strong>......................................................</strong>
                 </div>
                 <div class="col-12">
                     - Đơn vị (Nhà cung cấp): <strong>{{order.supplier.name}}</strong>
                 </div>
                 <div class="col-12">
-                    - Nhập tại kho: <strong>Kho chính Luna Jewelry</strong>
+                    - Kiểm tại kho: <strong>Kho chính Luna Jewelry</strong>
                 </div>
                 <div class="col-12">
-                    - Người lập phiếu: <strong>{{order.createdBy.lastName}} {{order.createdBy.firstName}}</strong>
+                    - Thủ kho (Người kiểm hàng): <strong>{{order.createdBy.lastName}} {{order.createdBy.firstName}}</strong>
                 </div>
+                {{else}}
+                <div class="col-12">
+                    - Đơn vị cung cấp: <strong>{{order.supplier.name}}</strong>
+                </div>
+                <div class="col-12">
+                    - Địa điểm giao hàng: <strong>Kho chính Luna Jewelry</strong>
+                </div>
+                <div class="col-12">
+                    - Người đặt hàng: <strong>{{order.createdBy.lastName}} {{order.createdBy.firstName}}</strong>
+                </div>
+                {{/if}}
+                
                 {{#if order.warehouseNote}}
                 <div class="col-12">
                     - Ghi chú: <strong>{{order.warehouseNote}}</strong>
@@ -135,15 +148,23 @@
         <!-- Signatures -->
         <div class="row signature-box">
             <div class="col-4">
+                {{#if isWarehouse}}
                 <div class="signature-title">Người giao hàng</div>
+                {{else}}
+                <div class="signature-title">Nhà cung cấp</div>
+                {{/if}}
                 <div class="signature-sub">(Ký, họ tên)</div>
             </div>
             <div class="col-4">
+                <div class="signature-title"></div>
+                <div class="signature-sub"></div>
+            </div>
+            <div class="col-4">
+                {{#if isWarehouse}}
                 <div class="signature-title">Thủ kho</div>
-                <div class="signature-sub">(Ký, họ tên)</div>
-            </div>
-            <div class="col-4">
-                <div class="signature-title">Store Manager</div>
+                {{else}}
+                <div class="signature-title">Cửa hàng trưởng</div>
+                {{/if}}
                 <div class="signature-sub">(Ký, họ tên)</div>
             </div>
         </div>

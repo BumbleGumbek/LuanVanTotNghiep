@@ -176,6 +176,30 @@ router.get("/:id/quotation", hasRole("supplier"), async function (req, res, next
                     brand: item.brand ? item.brand.toString() : "",
                     category: item.category ? item.category.toString() : ""
                 }));
+
+                if (!allowCreateProducts && rfq && rfq.items) {
+                    rfq.items = rfq.items.map(rfqItem => {
+                        const qItem = quotation.items.find(
+                            q => q.rfqItem && q.rfqItem.toString() === rfqItem._id.toString()
+                        );
+                        if (qItem) {
+                            return {
+                                ...rfqItem,
+                                quantityRequested: qItem.quantityRequested,
+                                proposedPurchasePrice: qItem.proposedPurchasePrice,
+                                shortDescription: qItem.shortDescription,
+                                description: qItem.description,
+                                canSupply: qItem.canSupply,
+                                proposedImages: qItem.proposedImages || [],
+                                image: qItem.proposedImages && qItem.proposedImages.length > 0 ? qItem.proposedImages[0] : rfqItem.image,
+                                note: qItem.note,
+                                material: qItem.material,
+                                filters: qItem.filters
+                            };
+                        }
+                        return rfqItem;
+                    });
+                }
             }
 
             const today = new Date();
@@ -217,9 +241,13 @@ router.get("/:id/quotation", hasRole("supplier"), async function (req, res, next
             req.flash("error_message", "Quotation deadline has expired.");
             return res.redirect("/supplier/request-for-quotation");
         }
-        console.log(Object.keys(req.body));
-        console.log(req.body.items);
-        const itemsInput = req.body.items || [];
+
+        let itemsInput = [];
+        if (Array.isArray(req.body.items)) {
+            itemsInput = req.body.items;
+        } else {
+            itemsInput = parseNestedItems(req.body);
+        }
 
         let quotation = await Quotation.findOne({
             requestForQuotation: rfq._id,

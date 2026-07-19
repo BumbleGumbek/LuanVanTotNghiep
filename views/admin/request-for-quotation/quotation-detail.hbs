@@ -19,6 +19,11 @@
                     </button>
                 </form>
             {{/if}}
+            {{#if (eq quotation.status "Selected")}}
+                <a href="/admin/purchase-order/create/{{quotation._id}}" class="btn btn-primary btn-sm">
+                    <i class="fa fa-arrow-right mr-1"></i> Tiếp tục tạo Purchase Order
+                </a>
+            {{/if}}
         </div>
     </div>
     <div class="card-body">

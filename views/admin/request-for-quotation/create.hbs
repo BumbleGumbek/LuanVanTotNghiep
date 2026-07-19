@@ -103,36 +103,45 @@
                         <tbody id="specific-products-tbody">
                             {{!-- Các dòng sản phẩm sẽ được thêm bằng JS --}}
                             {{#each selectedProducts}}
-                            <tr class="product-row">
+                              <tr class="product-row">
+                                  <td>
+                                      <input type="hidden" name="items[{{@index}}][product]" value="{{_id}}">
+                                      <input type="text" name="items[{{@index}}][draftProductName]" class="form-control form-control-sm" value="{{name}}" required>
+                                  </td>
                                 <td>
-                                    <input type="text" name="items[{{@index}}][draftProductName]" class="form-control form-control-sm" value="{{name}}" required>
+                                      <select name="items[{{@index}}][brand]" class="form-control form-control-sm brand-select" required>
+                                          <option value="">-- Chọn thương hiệu --</option>
+                                          {{#each ../brands}}
+                                          <option value="{{_id}}" {{#if (eq _id ../brandId)}}selected{{/if}}>{{name}}</option>
+                                          {{/each}}
+                                      </select>
                                 </td>
                                 <td>
-                                    <select name="items[{{@index}}][brand]" class="form-control form-control-sm brand-select" required>
-                                        <option value="">-- Chọn thương hiệu --</option>
-                                        {{#each ../brands}}
-                                        <option value="{{_id}}" {{#if (eq _id ../../brandId)}}selected{{/if}}>{{name}}</option>
+                                      <select name="items[{{@index}}][category]" class="form-control form-control-sm category-select" required>
+                                          <option value="">-- Chọn danh mục --</option>
+                                          {{#each ../categories}}
+                                          <option value="{{_id}}" {{#if (eq _id ../categoryId)}}selected{{/if}}>{{name}}</option>
+                                          {{/each}}
+                                      </select>
+                                </td>
+                                <td>
+                                    {{#if variants.length}}
+                                    <select name="items[{{@index}}][size]" class="form-control form-control-sm" required>
+                                        {{#each variants}}
+                                        <option value="{{size}}" {{#if (eq size ../lowestQuantitySize)}}selected{{/if}}>{{size}} - Tồn: {{quantity}}</option>
                                         {{/each}}
                                     </select>
-                                </td>
-                                <td>
-                                    <select name="items[{{@index}}][category]" class="form-control form-control-sm category-select" required>
-                                        <option value="">-- Chọn danh mục --</option>
-                                        {{#each ../categories}}
-                                        <option value="{{_id}}" {{#if (eq _id ../../categoryId)}}selected{{/if}}>{{name}}</option>
-                                        {{/each}}
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="text" name="items[{{@index}}][size]" class="form-control form-control-sm" value="{{initialSize}}" required>
+                                    {{else}}
+                                    <input type="text" name="items[{{@index}}][size]" class="form-control form-control-sm" value="{{lowestQuantitySize}}" required>
+                                    {{/if}}
                                 </td>
                                 <td>
                                     <input type="number" name="items[{{@index}}][quantityRequested]" class="form-control form-control-sm" min="1" value="1" required>
                                 </td>
                                 <td class="text-center">
-                                    <button type="button" class="btn btn-danger btn-sm btn-remove-row">
+                                    <button type="submit" class="border-0 bg-transparent p-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-trash3 text-danger" viewBox="0 0 16 16">
-                                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"></path>
+                                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
                                         </svg>
                                     </button>
                                 </td>

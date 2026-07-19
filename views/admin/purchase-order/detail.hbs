@@ -23,7 +23,7 @@
             <div>
                 <h4 class="m-0 font-weight-bold text-primary">
                     {{#if isWarehouse}}
-                        <i class="fa fa-file-text-o mr-2"></i>Chi tiết phiếu nhập kho
+                        <i class="fa fa-file-text-o mr-2"></i>Chi tiết phiếu kiểm hàng
                     {{else}}
                         <i class="fa fa-shopping-cart mr-2"></i>Chi tiết đơn đặt hàng
                     {{/if}}
@@ -39,7 +39,7 @@
                         class="btn btn-outline-primary btn-sm mr-2">
 
                     <i class="fa fa-print mr-1"></i>
-                    In Purchase Order
+                    {{#if isWarehouse}}In Phiếu Kiểm Hàng{{else}}In Đơn Đặt Hàng{{/if}}
 
                 </a>
             {{/unless}}
@@ -87,6 +87,14 @@
             {{/if}}
 
 
+
+            {{#if (eq order.status 'WaitingForPricing')}}
+                {{#if (or isStoreManager isAdmin)}}
+                    <a href="/admin/purchase-order/{{order._id}}/pricing" class="btn btn-primary btn-sm">
+                        <i class="fa fa-calculator mr-1"></i> Điều chỉnh giá & duyệt nhập kho
+                    </a>
+                {{/if}}
+            {{/if}}
 
             {{#if (eq order.status 'Imported')}}
                 {{#if isWarehouse}}
@@ -281,7 +289,7 @@
 
                             {{else}}
 
-                                <span class="badge badge-{{#if (eq order.status 'PendingConfirmation')}}warning{{else}}{{#if (eq order.status 'Confirmed')}}info{{else}}{{#if (eq order.status 'Imported')}}success{{else}}{{#if (eq order.status 'Completed')}}success{{else}}{{#if (eq order.status 'Cancelled')}}danger{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}">
+                                <span class="badge badge-{{#if (eq order.status 'PendingConfirmation')}}warning{{else}}{{#if (eq order.status 'Confirmed')}}info{{else}}{{#if (eq order.status 'Delivered')}}primary{{else}}{{#if (eq order.status 'WaitingForPricing')}}secondary{{else}}{{#if (eq order.status 'Imported')}}success{{else}}{{#if (eq order.status 'Completed')}}success{{else}}{{#if (eq order.status 'Cancelled')}}danger{{else}}dark{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}">
 
                                     {{translateStatus order.status user.role}}
 

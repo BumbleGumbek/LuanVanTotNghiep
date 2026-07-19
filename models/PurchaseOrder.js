@@ -154,6 +154,7 @@ const PurchaseOrderSchema = new Schema({
                 "PendingConfirmation",
                 "Confirmed",
                 "Delivered",
+                "WaitingForPricing",
                 "Imported",
                 "Completed",
                 "Cancelled"
