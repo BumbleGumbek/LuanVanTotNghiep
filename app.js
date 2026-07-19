@@ -31,7 +31,7 @@ app.engine(
                   if (status === 'PendingConfirmation' || status === 'Confirmed') {
                       return 'Chờ giao hàng';
                   }
-                  if (status === 'Delivered') {
+                  if (status === 'Delivered' || status === 'WaitingForPricing') {
                       return 'Chờ nhập kho';
                   }
                   if (status === 'Imported' || status === 'Completed') {
@@ -55,11 +55,14 @@ app.engine(
                   "Confirmed": "Đã xác nhận",
                   "Delivered": "Đã giao hàng",
                   "Checked": "Đã kiểm hàng",
-                  "ReadyToImport": "Sẵn sàng nhập kho",
+                  "WaitingForPricing": "Chờ định giá",
                   "Imported": "Đã nhập kho",
                   "Completed": "Hoàn thành",
                   "Shortage": "Giao thiếu hàng",
-                  "Received": "Đủ hàng"
+                  "Received": "Đủ hàng",
+                  "PendingPayment": "Chờ thanh toán",
+                  "Paid": "Đã thanh toán",
+                  "Shipping": "Đang vận chuyển"
               };
               return translations[status] || status;
           },
@@ -116,8 +119,7 @@ app.engine(
         },
           formatCurrency: function(value) {
               if (!value) return "0";
-              return Number(value)
-                  .toLocaleString('en-US');
+              return Number(value).toLocaleString('vi-VN');
           },
           multiply: function (a, b) {
               return Number(a) * Number(b);
@@ -222,6 +224,14 @@ app.use(async (req, res, next) => {
     res.locals.totalQty = totalQty;
     res.locals.totalPrice = totalPrice;
     res.locals.product = cartItems;
+    
+    try {
+        const Brand = require('./models/Brand');
+        res.locals.globalBrands = await Brand.find({ status: true }).sort({ name: 1 }).lean();
+    } catch (err) {
+        console.error("Brand Middleware Error:", err);
+        res.locals.globalBrands = [];
+    }
     
     res.locals.success_message = req.flash('success_message');
     res.locals.error_message = req.flash('error_message');

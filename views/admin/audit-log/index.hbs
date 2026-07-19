@@ -1,0 +1,71 @@
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <h2 class="mb-2 page-title">Lịch sử hoạt động (Audit Log)</h2>
+            <p class="card-text">Theo dõi các thay đổi dữ liệu được thực hiện bởi Admin, Store Manager, Warehouse.</p>
+
+            <div class="card shadow mb-4">
+                <div class="card-header border-0 pt-4 pb-0">
+                    <form action="/admin/audit-log" method="GET" class="form-inline d-flex align-items-center">
+                        <input type="text" name="keyword" class="form-control form-control-sm mr-2 mb-2" placeholder="Tìm tên admin, email, nội dung..." value="{{keyword}}" style="width: 250px;">
+                        
+                        <select name="moduleName" class="form-control form-control-sm mr-2 mb-2" style="width: 150px;">
+                            <option value="">Tất cả Module</option>
+                            {{#each modules}}
+                                <option value="{{this}}" {{#if (eq this ../moduleName)}}selected{{/if}}>{{this}}</option>
+                            {{/each}}
+                        </select>
+
+                        <label class="mr-2 mb-2">Từ ngày:</label>
+                        <input type="date" name="fromDate" class="form-control form-control-sm mr-2 mb-2" value="{{fromDate}}">
+                        
+                        <label class="mr-2 mb-2">Đến ngày:</label>
+                        <input type="date" name="toDate" class="form-control form-control-sm mr-2 mb-2" value="{{toDate}}">
+
+                        <button type="submit" class="btn btn-sm btn-primary mb-2"><i class="fe fe-search mr-1"></i> Lọc</button>
+                        <a href="/admin/audit-log" class="btn btn-sm btn-secondary mb-2 ml-2"><i class="fe fe-refresh-cw"></i></a>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-borderless table-striped mt-n3 mb-n1">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th>Admin</th>
+                                    <th>Module</th>
+                                    <th>Hành động</th>
+                                    <th>Đối tượng ID</th>
+                                    <th style="width: 30%;">Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each logs}}
+                                    <tr>
+                                        <td>{{formatDate createdAt}}</td>
+                                        <td>
+                                            {{#if admin}}
+                                                <strong>{{admin.firstName}} {{admin.lastName}}</strong><br>
+                                                <small class="text-muted">{{admin.email}}</small>
+                                            {{else}}
+                                                <span class="text-muted">System</span>
+                                            {{/if}}
+                                        </td>
+                                        <td><span class="badge badge-pill badge-primary">{{module}}</span></td>
+                                        <td><span class="badge badge-pill badge-info">{{action}}</span></td>
+                                        <td><small class="text-muted">{{target}}</small></td>
+                                        <td class="text-wrap">{{description}}</td>
+                                    </tr>
+                                {{else}}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">Không tìm thấy log nào.</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

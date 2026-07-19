@@ -36,31 +36,6 @@
         <button type="button" class="navbar-toggler text-muted mt-2 p-0 mr-3 collapseSidebar">
             <i class="fe fe-menu navbar-toggler-icon"></i>
         </button>
-        <ul class="nav">
-            <li class="nav-item">
-                <a class="nav-link text-muted my-2" href="#" id="modeSwitcher" data-mode="light">
-                    <i class="fe fe-sun fe-16"></i>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-muted my-2" href="./#" data-toggle="modal" data-target=".modal-shortcut">
-                    <span class="fe fe-grid fe-16"></span>
-                </a>
-            </li>
-            <li class="nav-item nav-notif">
-                <a class="nav-link text-muted my-2" href="./#" data-toggle="modal" data-target=".modal-notif">
-                    <span class="fe fe-bell fe-16"></span>
-                    <span class="dot dot-md bg-success"></span>
-                </a>
-            </li>
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-muted pr-0" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <span class="avatar avatar-sm mt-2">
-                <img src="./assets/avatars/face-1.jpg" alt="..." class="avatar-img rounded-circle">
-              </span>
-                </a>
-            </li>
-        </ul>
     </nav>
     <aside class="sidebar-left border-right bg-white shadow" id="leftSidebar" data-simplebar>
         <a href="#" class="btn collapseSidebar toggle-btn d-lg-none text-muted ml-2 mt-3" data-toggle="toggle">
@@ -299,6 +274,15 @@
                     </a>
                 </li>
                 {{/if}}
+                
+                {{#if isAdmin}}
+                <li class="nav-item w-100">
+                    <a class="nav-link" href="/admin/audit-log">
+                        <i class="fe fe-activity fe-16"></i>
+                        <span class="ml-3 item-text">Lịch sử hoạt động</span>
+                    </a>
+                </li>
+                {{/if}}
 
                 {{#if canViewInventoryReport}}
                     {{#if canViewRevenue}}
@@ -332,14 +316,7 @@
                     </a>
                 </li>
             </ul>
-            <ul class="navbar-nav flex-fill w-100 mb-2">
-                <li class="nav-item w-100">
-                    <a class="nav-link" href="/">
-                        <i class="fe fe-globe fe-16"> </i>
-                        <span class="ml-3 item-text"> Quay lại trang chủ </span>
-                    </a>
-                </li>
-            </ul>
+
         </nav>
     </aside>
     <main role="main" class="main-content">

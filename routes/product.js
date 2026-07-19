@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 const Category = require('../models/Category');
 const Product = require("../models/Product");
 const Supplier = require("../models/Supplier");
@@ -212,6 +213,7 @@ router.post('/create', hasRole('admin', 'store_manager'), upload.fields([{ name:
         });
 
         await newProduct.save();
+        await logAdminAction(req, 'Product', 'Thêm', newProduct._id, `Thêm sản phẩm ${newProduct.name}`);
         res.redirect('/admin/product');
     } catch (err) {
         console.error("Lỗi khi tạo sản phẩm mới:", err);
@@ -309,6 +311,7 @@ router.post('/edit/:id', hasRole('admin', 'store_manager'), upload.fields([{ nam
         product.filters = req.body.filters || [];
 
         await product.save();
+        await logAdminAction(req, 'Product', 'Sửa', product._id, `Sửa sản phẩm ${product.name}`);
         res.redirect('/admin/product');
     } catch (err) {
         next(err);
@@ -317,7 +320,8 @@ router.post('/edit/:id', hasRole('admin', 'store_manager'), upload.fields([{ nam
 
 router.delete('/:id', hasRole('admin', 'store_manager'), async function (req, res, next) {
     try {
-        await Product.findByIdAndDelete(req.params.id);
+        const deleted = await Product.findByIdAndDelete(req.params.id);
+        if (deleted) await logAdminAction(req, 'Product', 'Xóa', deleted._id, `Xóa sản phẩm ${deleted.name}`);
         res.redirect('/admin/product');
     } catch (err) {
         next(err);

@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 
 const Category = require('../models/Category');
 const Product = require('../models/Product');
@@ -52,6 +53,7 @@ router.post('/create', async function (req, res, next) {
         });
 
         await newCategory.save();
+        await logAdminAction(req, 'Category', 'Thêm', newCategory._id, `Thêm danh mục ${newCategory.name}`);
         res.redirect('/admin/category');
     } catch (error) {
         console.error("Lỗi tạo danh mục:", error);
@@ -84,6 +86,7 @@ router.post('/edit/:id', async function(req, res, next) {
         category.status = req.body.status === 'true' || req.body.status === true;
 
         await category.save();
+        await logAdminAction(req, 'Category', 'Sửa', category._id, `Sửa danh mục ${category.name}`);
         res.redirect('/admin/category');
     } catch (err) {
         console.error("Lỗi cập nhật danh mục:", err);
@@ -94,7 +97,8 @@ router.post('/edit/:id', async function(req, res, next) {
 /* [GET] /admin/category/delete/:id - Xóa danh mục bằng Link thẻ A */
 router.get('/delete/:id', async function (req, res, next) {
     try {
-        await Category.findByIdAndDelete(req.params.id);
+        const deleted = await Category.findByIdAndDelete(req.params.id);
+        if (deleted) await logAdminAction(req, 'Category', 'Xóa', deleted._id, `Xóa danh mục ${deleted.name}`);
         res.redirect('/admin/category');
     } catch (err) {
         console.error("Lỗi xóa danh mục:", err);

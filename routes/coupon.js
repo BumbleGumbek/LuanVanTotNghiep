@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 
 const Coupon = require('../models/Coupon');
 
@@ -62,6 +63,7 @@ router.post('/create', async function(req, res, next) {
             status: status === 'true'
         });
         await coupon.save();
+        await logAdminAction(req, 'Coupon', 'Thêm', coupon._id, `Thêm mã giảm giá ${coupon.code}`);
         req.flash(
             'success_message',
             'Coupon created successfully.'
@@ -114,7 +116,7 @@ router.post('/edit/:id', async function(req, res, next) {
             status
         } = req.body;
 
-        await Coupon.findByIdAndUpdate(
+        const updated = await Coupon.findByIdAndUpdate(
             req.params.id,
             {
                 code,
@@ -125,6 +127,7 @@ router.post('/edit/:id', async function(req, res, next) {
                 status: status === 'true'
             }
         );
+        if (updated) await logAdminAction(req, 'Coupon', 'Sửa', updated._id, `Sửa mã giảm giá ${updated.code}`);
         req.flash(
             'success_message',
             'Coupon updated successfully.'
@@ -137,9 +140,10 @@ router.post('/edit/:id', async function(req, res, next) {
 
 router.delete('/:id', async function(req, res, next) {
     try {
-        await Coupon.findByIdAndDelete(
+        const deleted = await Coupon.findByIdAndDelete(
             req.params.id
         );
+        if (deleted) await logAdminAction(req, 'Coupon', 'Xóa', deleted._id, `Xóa mã giảm giá ${deleted.code}`);
         req.flash(
             'success_message',
             'Coupon deleted successfully.'

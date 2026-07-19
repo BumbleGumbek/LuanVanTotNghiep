@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 const User = require('../models/User');
 const bcryptjs = require('bcryptjs');
 const Supplier = require('../models/Supplier');
@@ -147,6 +148,9 @@ router.post('/edit/:id', async function (req, res, next) {
         const user = await User.findById(req.params.id);
         if (!user) return res.status(404).send('User not found');
 
+        const oldRole = user.role;
+        const oldStatus = user.status;
+
         user.firstName = req.body.firstName;
         user.lastName = req.body.lastName;
         user.email = req.body.email;
@@ -159,6 +163,15 @@ router.post('/edit/:id', async function (req, res, next) {
         user.status = req.body.status === 'true';
 
         await user.save();
+
+        if (oldRole !== user.role) {
+            await logAdminAction(req, 'User', 'Đổi Role', user._id, `Đổi role từ ${oldRole} sang ${user.role} cho user ${user.email}`);
+        }
+        if (oldStatus !== user.status) {
+            const actionStr = user.status ? 'Mở khóa tài khoản' : 'Khóa tài khoản';
+            await logAdminAction(req, 'User', actionStr, user._id, `${actionStr} user ${user.email}`);
+        }
+
         res.redirect('/users');
     } catch (err) {
         console.error("Error saving user edit information:", err);

@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 const Supplier = require('../models/Supplier');
 
 router.all('/*', function (req, res, next) {
@@ -53,6 +54,7 @@ router.post('/create', async (req, res, next) => {
             status: true
         });
         await newSupplier.save();
+        await logAdminAction(req, 'Supplier', 'Thêm', newSupplier._id, `Thêm NCC ${newSupplier.name}`);
         res.redirect('/admin/supplier/create');
     } catch (error) {
         console.error("Error Add Supplier:", error);
@@ -62,7 +64,7 @@ router.post('/create', async (req, res, next) => {
 
 router.post('/edit/:id', async (req, res, next) => {
     try {
-        await Supplier.findByIdAndUpdate(
+        const updated = await Supplier.findByIdAndUpdate(
             req.params.id,
             {
                 name: req.body.name,
@@ -71,6 +73,7 @@ router.post('/edit/:id', async (req, res, next) => {
                 address: req.body.address
             }
         );
+        if (updated) await logAdminAction(req, 'Supplier', 'Sửa', updated._id, `Sửa NCC ${updated.name}`);
         req.flash(
             'success_message', 'Supplier updated successfully'
         );
@@ -85,7 +88,8 @@ router.post('/edit/:id', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
     try {
-        await Supplier.findByIdAndDelete(req.params.id);
+        const deleted = await Supplier.findByIdAndDelete(req.params.id);
+        if (deleted) await logAdminAction(req, 'Supplier', 'Xóa', deleted._id, `Xóa NCC ${deleted.name}`);
         res.redirect('/admin/supplier');
     } catch (error) {
         console.error("Error Delete Supplier:", error);
