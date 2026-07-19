@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { logAdminAction } = require('../helpers/audit-helper');
 const Review = require('../models/Review');
 const Product = require('../models/Product');
 const User = require('../models/User');
@@ -17,6 +18,10 @@ router.get('/', async function(req, res, next) {
             .populate('product', 'name')
             .sort({ createdAt: -1 })
             .lean();
+
+        reviews.forEach(r => {
+            if (r.status === undefined) r.status = true;
+        });
 
         const totalReviews = reviews.length;
         
@@ -85,6 +90,7 @@ router.post('/:id/toggle', hasRole('admin'), async function(req, res, next) {
 
         review.status = !review.status;
         await review.save();
+        await logAdminAction(req, 'Review', review.status ? 'Hiện' : 'Ẩn', review._id, `${review.status ? 'Hiện' : 'Ẩn'} đánh giá của user ${review.user || 'Unknown'}`);
 
         req.flash('success_message', `Đánh giá đã được ${review.status ? 'hiện' : 'ẩn'}.`);
         res.redirect('/admin/review');

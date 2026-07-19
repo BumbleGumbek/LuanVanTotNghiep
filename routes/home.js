@@ -16,6 +16,19 @@ const { sendOrderPaidEmail } = require('../helpers/mail-helper');
 
 
 router.use(async (req, res, next) => {
+  if (req.path.startsWith('/admin') || req.path.startsWith('/supplier') || req.path.startsWith('/login') || req.path.startsWith('/logout')) {
+      return next();
+  }
+  
+  if (req.isAuthenticated() && req.user.role !== 'customer') {
+      if (req.user.role === 'supplier') {
+          return res.redirect('/supplier/request-for-quotation');
+      } else if (req.user.role === 'warehouse') {
+          return res.redirect('/admin/inventory/overview');
+      } else {
+          return res.redirect('/admin');
+      }
+  }
   res.app.locals.layout = 'home';
   try {
     const cats = await Category.find({ status: true });
@@ -48,7 +61,7 @@ router.get('/', async function(req, res, next) {
       return productObj;
     });
 
-    const reviews = await Review.find({ status: true })
+    const reviews = await Review.find({ status: { $ne: false } })
       .populate('user', 'firstName lastName avatar')
       .populate('product', 'name')
       .sort({ createdAt: -1 })
@@ -72,6 +85,41 @@ router.get('/logout', (req, res) => {
     }
     res.redirect('/');
   });
+});
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+router.get('/api/products/autocomplete', async function(req, res, next) {
+  try {
+    const keyword = String(req.query.keyword || '').trim();
+
+    if (keyword.length < 1) {
+      return res.json({ products: [] });
+    }
+
+    const products = await Product.find({
+      name: { $regex: escapeRegex(keyword), $options: 'i' },
+      status: true,
+      'variants.quantity': { $gt: 0 }
+    })
+      .select('name image')
+      .sort({ sold: -1, createdAt: -1 })
+      .limit(8)
+      .lean();
+
+    res.json({
+      products: products.map(product => ({
+        _id: product._id,
+        name: product.name,
+        image: product.image,
+        url: `/product-detail/${product._id}`
+      }))
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 
@@ -103,7 +151,7 @@ router.get('/product-detail/:id', async function (req, res, next) {
     const productObj = product.toObject();
     productObj.inWishlist = wishlistProductIds.includes(productObj._id.toString());
 
-    const allReviewsForStats = await Review.find({ product: product._id, status: true }).select('rating').lean();
+    const allReviewsForStats = await Review.find({ product: product._id, status: { $ne: false } }).select('rating').lean();
     let totalRating = 0;
     allReviewsForStats.forEach(r => { totalRating += r.rating; });
     const totalReviewCount = allReviewsForStats.length;
@@ -113,7 +161,7 @@ router.get('/product-detail/:id', async function (req, res, next) {
     const limit = 5;
     const skip = (page - 1) * limit;
 
-    const productReviews = await Review.find({ product: product._id, status: true })
+    const productReviews = await Review.find({ product: product._id, status: { $ne: false } })
         .populate('user', 'firstName lastName avatar')
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -159,7 +207,7 @@ router.get('/product-detail/:id', async function (req, res, next) {
 
 router.get('/about', async function(req, res, next) {
   try {
-    const reviews = await Review.find({ status: true })
+    const reviews = await Review.find({ status: { $ne: false } })
       .populate('user', 'firstName lastName avatar')
       .populate('product', 'name')
       .sort({ createdAt: -1 })
@@ -180,7 +228,7 @@ router.get('/reviews', async function(req, res, next) {
     const limit = 10;
     const skip = (page - 1) * limit;
 
-    const query = { status: true };
+    const query = { status: { $ne: false } };
     const totalReviews = await Review.countDocuments(query);
     const totalPages = Math.ceil(totalReviews / limit);
 
@@ -359,7 +407,7 @@ router.get('/jewelry', async function(req, res, next) {
     const categoryFilter = req.query.cat;
     const brandFilter = req.query.brand;
     const materialFilter = req.query.material;
-    const priceFilter = req.query.price;
+    const priceFilter = req.query.salePrice;
     const keyword = req.query.keyword;
     const colParam = req.query.col;
     
@@ -398,7 +446,8 @@ router.get('/jewelry', async function(req, res, next) {
 
     if (colParam === 'new') query = query.sort({ createdAt: -1 });
     else if (colParam === 'bestseller') query = query.sort({ sold: -1 });
-    else if (colParam === 'sale') query = query.sort({ salePrice: 1 });
+    else if (colParam === 'price_asc') query = query.sort({ salePrice: 1 });
+    else if (colParam === 'price_desc') query = query.sort({ salePrice: -1 });
 
     const page = parseInt(req.query.page) || 1;
     const limit = 12;
@@ -1080,5 +1129,237 @@ router.post('/change-password', async function(req, res, next) {
       }
     }
 );
+
+// AI ADVISOR MODULE
+let cachedGeminiModel = null;
+
+router.post('/ai-advisor/analyze', async (req, res, next) => {
+    try {
+        const { customText, sessionState = { currentStep: 'init', occasion: '', recipient: '', budget: '' } } = req.body;
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({ error: 'GEMINI_API_KEY chưa được cấu hình.' });
+        }
+
+        if (!customText || customText.trim() === '') {
+            return res.status(400).json({ error: 'Vui lòng nhập câu hỏi của bạn.' });
+        }
+
+        // BƯỚC PHÂN LOẠI INTENT (Ý ĐỊNH) ĐỂ TỐI ƯU HÓA API VÀ QUẢN LÝ STATE
+        const text = customText.toLowerCase().trim();
+        let state = { ...sessionState };
+        
+        // KIỂM TRA SHORT-CIRCUIT CHO CÁC QUICK REPLIES
+        if (text === 'quà sinh nhật' || text === 'sinh nhật') {
+            state.occasion = 'sinh nhật';
+            state.currentStep = 'ask_recipient';
+            return res.json({ 
+                advice: "Bạn đang tìm quà sinh nhật cho ai ạ?", 
+                products: [],
+                quickReplies: ["Người yêu", "Mẹ", "Chị em", "Bản thân"],
+                sessionState: state
+            });
+        }
+        if (text === 'cầu hôn') {
+            state.occasion = 'cầu hôn';
+            state.currentStep = 'ask_budget';
+            return res.json({ 
+                advice: "Nhẫn cầu hôn thật lãng mạn! Bạn dự định ngân sách khoảng bao nhiêu ạ?", 
+                products: [],
+                quickReplies: ["Dưới 5 triệu", "5 - 10 triệu", "Trên 10 triệu"],
+                sessionState: state
+            });
+        }
+        if (state.currentStep === 'ask_recipient' && text.length < 20) {
+            state.recipient = customText;
+            state.currentStep = 'ask_budget';
+            return res.json({ 
+                advice: `Tuyệt vời! Một món quà cho ${customText} thật ý nghĩa. Bạn định dành khoảng ngân sách bao nhiêu ạ?`, 
+                products: [],
+                quickReplies: ["Dưới 2 triệu", "2 - 5 triệu", "Trên 5 triệu"],
+                sessionState: state
+            });
+        }
+
+        const shoppingRegex = /(mua|tìm|quà|nhẫn|vòng|dây chuyền|bông tai|đồng hồ|sinh nhật|cầu hôn|kỷ niệm|ngân sách|triệu|nghìn|trăm|vàng|bạc|kim cương|sapphire|đá|giá|tư vấn|xem)/i;
+        const greetingRegex = /(xin chào|hello|hi|chào|cảm ơn|cám ơn|bye|tạm biệt)/i;
+
+        if (!shoppingRegex.test(text) && state.currentStep === 'init') {
+            if (/(cảm ơn|cám ơn|thanks)/i.test(text)) {
+                return res.json({ advice: "Dạ không có gì ạ! Luna Jewelry luôn sẵn lòng hỗ trợ bạn.", products: [], sessionState: state });
+            }
+            if (/(bye|tạm biệt)/i.test(text)) {
+                return res.json({ advice: "Dạ tạm biệt bạn! Hẹn gặp lại bạn tại Luna Jewelry nhé.", products: [], sessionState: state });
+            }
+            if (greetingRegex.test(text)) {
+                return res.json({ 
+                    advice: "Dạ, Luna Assistant xin chào bạn! Mình có thể giúp gì cho bạn trong việc tìm kiếm trang sức ngày hôm nay ạ?", 
+                    products: [],
+                    quickReplies: ["Quà sinh nhật", "Cầu hôn", "Trang sức nữ", "Dưới 2 triệu"],
+                    sessionState: state
+                });
+            }
+            return res.json({ 
+                advice: "Mình đang muốn tìm trang sức cho dịp nào ạ?", 
+                products: [],
+                quickReplies: ["Quà sinh nhật", "Trang sức đi tiệc", "Dưới 2 triệu"],
+                sessionState: state
+            });
+        }
+
+        // Tích hợp Session State vào Text để Gemini hiểu ngữ cảnh
+        let fullContextText = customText;
+        if (state.occasion || state.recipient) {
+            fullContextText = `Khách hàng đang tìm trang sức cho dịp ${state.occasion || 'bình thường'}, dành cho ${state.recipient || 'bản thân'}. Tin nhắn mới: "${customText}"`;
+        }
+
+        // BƯỚC 1: TRÍCH XUẤT RULE-BASED TỪ NODE.JS (Thay thế hoàn toàn AI Extract JSON)
+        const query = { status: true };
+        
+        // Extract Categories
+        const categoriesMatches = fullContextText.match(/(nhẫn|vòng|dây chuyền|bông tai|khuyên tai|đồng hồ|lắc)/gi);
+        if (categoriesMatches && categoriesMatches.length > 0) {
+            query.name = { $regex: categoriesMatches.join('|'), $options: 'i' };
+        }
+        
+        // Extract Materials
+        const materialsMatches = fullContextText.match(/(vàng|bạc|bạch kim|kim cương|sapphire|ngọc trai|đá)/gi);
+        if (materialsMatches && materialsMatches.length > 0) {
+            query.description = { $regex: materialsMatches.join('|'), $options: 'i' };
+        }
+        
+        // Extract Budget
+        let budgetValue = null;
+        const budgetMatch = fullContextText.match(/(\d+)\s*(triệu|tr|ngàn|nghìn|k)\b/i);
+        if (budgetMatch) {
+            const num = parseInt(budgetMatch[1]);
+            const unit = budgetMatch[2].toLowerCase();
+            if (unit === 'triệu' || unit === 'tr') budgetValue = num * 1000000;
+            if (unit === 'ngàn' || unit === 'nghìn' || unit === 'k') budgetValue = num * 1000;
+        }
+        if (budgetValue) {
+            query.salePrice = { $lte: budgetValue };
+        }
+
+        // BƯỚC 2: QUERY DATABASE
+        const recommendedProducts = await Product.find(query)
+            .populate('category')
+            .populate('brand')
+            .limit(6);
+
+        if (recommendedProducts.length > 0) {
+            console.log("=== DEBUG SẢN PHẨM ===");
+            console.log(recommendedProducts[0]);
+            console.log("======================");
+        }
+
+        // BƯỚC 3: DÙNG AI CHỈ ĐỂ SINH VĂN BẢN TỰ NHIÊN (NLG)
+        const prompt = `Khách hàng nhắn: "${fullContextText}"
+Hệ thống đã quét kho và tìm thấy ${recommendedProducts.length} sản phẩm phù hợp.
+Hãy đóng vai chuyên gia tư vấn trang sức Luna Assistant.
+Nhiệm vụ: Viết TỐI ĐA 2 CÂU (KHÔNG QUÁ 60 TỪ) tư vấn lịch sự, thân thiện bằng tiếng Việt để giới thiệu hoặc hỏi thêm ý khách.
+Lệnh bắt buộc: 
+- BẠN BẮT BUỘC PHẢI ĐẶT CÂU TRẢ LỜI DÀNH CHO KHÁCH VÀO TRONG THẺ <response>...</response>. Ví dụ: <response>Chào bạn, bạn muốn tìm hiểu nhẫn hay vòng tay ạ?</response>.
+- TUYỆT ĐỐI KHÔNG viết ra quá trình suy nghĩ ra ngoài thẻ <response>.
+- KHÔNG markdown, KHÔNG JSON.`;
+
+        // DYNAMIC MODEL DISCOVERY & TESTING
+        let selectedModel = cachedGeminiModel;
+        
+        if (!selectedModel) {
+            try {
+                const modelsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                const modelsData = await modelsRes.json();
+                const allModels = modelsData.models || [];
+                
+                const validModels = allModels.filter(m => {
+                    if (!m.supportedGenerationMethods || !m.supportedGenerationMethods.includes('generateContent')) return false;
+                    const name = m.name.toLowerCase();
+                    if (name.includes('image') || name.includes('tts') || name.includes('audio') || name.includes('robotics') || name.includes('deep-research') || name.includes('computer-use')) return false;
+                    return true;
+                });
+
+                for (const m of validModels) {
+                    try {
+                        const testUrl = `https://generativelanguage.googleapis.com/v1beta/${m.name}:generateContent?key=${apiKey}`;
+                        const testRes = await fetch(testUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: "Hello" }] }],
+                                generationConfig: { maxOutputTokens: 5 }
+                            })
+                        });
+                        
+                        if (testRes.status === 200) {
+                            const testData = await testRes.json();
+                            if (!testData.error) {
+                                selectedModel = m.name;
+                                cachedGeminiModel = selectedModel;
+                                break;
+                            }
+                        }
+                    } catch(e) {}
+                }
+            } catch(err) {
+                console.error("Error fetching models list:", err);
+            }
+        }
+
+        if (!selectedModel) {
+            return res.status(500).json({ error: 'Không tìm thấy model AI khả dụng.' });
+        }
+
+        // GỌI AI LẤY LỜI TƯ VẤN
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${selectedModel}:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.3 }
+            })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        let aiAdvice = data.candidates[0].content.parts[0].text.trim();
+
+        // Xóa sạch quá trình suy nghĩ (Chain of Thought) nếu AI lỡ in ra
+        const responseMatch = aiAdvice.match(/<response>([\s\S]*?)<\/response>/i);
+        if (responseMatch) {
+            aiAdvice = responseMatch[1].trim();
+        } else {
+            // Backup: Lấy đoạn text sau các từ khóa thường gặp
+            const splitKeywords = ['Final Polish:', 'Final Text:', 'Final String:', 'Result:', 'Kết quả:'];
+            for (let kw of splitKeywords) {
+                if (aiAdvice.includes(kw)) {
+                    aiAdvice = aiAdvice.split(kw).pop().trim();
+                    break;
+                }
+            }
+            // Backup 2: Lấy dòng cuối cùng nếu có nhiều dòng (thường dòng cuối là câu chốt)
+            const lines = aiAdvice.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length > 1) {
+                aiAdvice = lines[lines.length - 1];
+            }
+        }
+        
+        // Xóa bớt các dấu markdown còn sót lại
+        aiAdvice = aiAdvice.replace(/[*#]/g, '').trim();
+
+
+
+        res.json({
+            advice: aiAdvice,
+            products: recommendedProducts,
+            sessionState: state
+        });
+
+    } catch (err) {
+        console.error("AI Advisor Error:", err);
+        res.status(500).json({ error: 'Internal server error.' });
+    }
+});
 
 module.exports = router;

@@ -145,7 +145,7 @@
                                     {{/if}}
                                 </td>
                                 <td class="text-right pr-4 text-nowrap">
-                                    {{#if canViewReviews}}
+                                    {{#if @root.canManageReviews}}
                                         <form action="/admin/review/{{_id}}/toggle"
                                               method="POST"
                                               style="display:inline;"
@@ -158,16 +158,6 @@
                                                 {{else}}
                                                     <i class="bi bi-eye-fill mr-1"></i> Hiện
                                                 {{/if}}
-                                            </button>
-                                        </form>
-                                        <form action="/admin/review/{{_id}}?_method=DELETE"
-                                              method="POST"
-                                              onsubmit="return confirm('Xác nhận xóa đánh giá này?')"
-                                              style="display:inline;">
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-danger"
-                                                    title="Xóa đánh giá">
-                                                <i class="bi bi-trash3 mr-1"></i> Xóa
                                             </button>
                                         </form>
                                     {{else}}
