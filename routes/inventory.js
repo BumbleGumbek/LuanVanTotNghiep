@@ -15,7 +15,7 @@ router.all('/*', function (req, res, next) {
 
 router.get('/overview', hasRole('admin', 'store_manager', 'warehouse'), async function(req, res, next) {
     try {
-        const { filter = 'all', sort = '', keyword = '' } = req.query;
+        const { filter = 'all', sort = '', keyword = '', perfFilter = 'all' } = req.query;
 
         let dbFilter = {};
         if (keyword) {
@@ -90,16 +90,20 @@ router.get('/overview', hasRole('admin', 'store_manager', 'warehouse'), async fu
             // Normal: default
             let perfText = 'Normal';
             let perfBadge = 'primary'; // blue badge
+            let perfKey = 'normal';
             
             if (sold === 0 && daysOnShelfVal >= 30) {
                 perfText = 'No Sales';
                 perfBadge = 'danger'; // red
-            } else if (daysOnShelfVal >= 30 && sold <= 5) {
+                perfKey = 'noSales';
+            } else if (daysOnShelfVal >= 30 && sold <= 15) {
                 perfText = 'Slow Moving';
                 perfBadge = 'warning text-dark'; // yellow
-            } else if (sold >= 10) {
+                perfKey = 'slowMoving';
+            } else if (sold >= 20) {
                 perfText = 'Fast Moving';
                 perfBadge = 'success'; // green
+                perfKey = 'fastMoving';
             }
             
             plainProducts.push({
@@ -115,13 +119,17 @@ router.get('/overview', hasRole('admin', 'store_manager', 'warehouse'), async fu
                 statusBadge,
                 statusKey,
                 perfText,
-                perfBadge
+                perfBadge,
+                perfKey
             });
         }
 
         // Apply filters
         if (filter !== 'all') {
             plainProducts = plainProducts.filter(p => p.statusKey === filter);
+        }
+        if (perfFilter !== 'all') {
+            plainProducts = plainProducts.filter(p => p.perfKey === perfFilter);
         }
 
         // Apply sorting
@@ -145,28 +153,38 @@ router.get('/overview', hasRole('admin', 'store_manager', 'warehouse'), async fu
 
         // Populate dropdown options state
         const filterOptions = [
-            { value: 'all', text: 'All Products', selected: filter === 'all' },
-            { value: 'inStock', text: 'In Stock', selected: filter === 'inStock' },
-            { value: 'lowStock', text: 'Low Stock', selected: filter === 'lowStock' },
-            { value: 'outOfStock', text: 'Out Of Stock', selected: filter === 'outOfStock' }
+            { value: 'all', text: 'Tất cả trạng thái', selected: filter === 'all' },
+            { value: 'inStock', text: 'Còn hàng', selected: filter === 'inStock' },
+            { value: 'lowStock', text: 'Sắp hết hàng', selected: filter === 'lowStock' },
+            { value: 'outOfStock', text: 'Hết hàng', selected: filter === 'outOfStock' }
+        ];
+
+        const perfFilterOptions = [
+            { value: 'all', text: 'Tất cả hiệu suất', selected: perfFilter === 'all' },
+            { value: 'fastMoving', text: 'Bán chạy (Fast Moving)', selected: perfFilter === 'fastMoving' },
+            { value: 'normal', text: 'Bình thường (Normal)', selected: perfFilter === 'normal' },
+            { value: 'slowMoving', text: 'Bán chậm (Slow Moving)', selected: perfFilter === 'slowMoving' },
+            { value: 'noSales', text: 'Không bán được (No Sales)', selected: perfFilter === 'noSales' }
         ];
 
         const sortOptions = [
-            { value: '', text: 'Default Sort', selected: !sort },
-            { value: 'mostSold', text: 'Most Sold', selected: sort === 'mostSold' },
-            { value: 'leastSold', text: 'Least Sold', selected: sort === 'leastSold' },
-            { value: 'highestStock', text: 'Highest Stock', selected: sort === 'highestStock' },
-            { value: 'lowestStock', text: 'Lowest Stock', selected: sort === 'lowestStock' },
-            { value: 'oldestOnShelf', text: 'Oldest On Shelf', selected: sort === 'oldestOnShelf' },
-            { value: 'newestImport', text: 'Newest Import', selected: sort === 'newestImport' }
+            { value: '', text: 'Mặc định', selected: !sort },
+            { value: 'mostSold', text: 'Bán nhiều nhất', selected: sort === 'mostSold' },
+            { value: 'leastSold', text: 'Bán ít nhất', selected: sort === 'leastSold' },
+            { value: 'highestStock', text: 'Tồn kho nhiều nhất', selected: sort === 'highestStock' },
+            { value: 'lowestStock', text: 'Tồn kho ít nhất', selected: sort === 'lowestStock' },
+            { value: 'oldestOnShelf', text: 'Nằm kho lâu nhất', selected: sort === 'oldestOnShelf' },
+            { value: 'newestImport', text: 'Mới nhập gần đây', selected: sort === 'newestImport' }
         ];
 
         res.render('admin/inventory/overview', {
             title: 'Stock Overview',
             plainProducts,
             filterOptions,
+            perfFilterOptions,
             sortOptions,
             selectedFilter: filter,
+            selectedPerfFilter: perfFilter,
             selectedSort: sort,
             keyword,
             success_message: req.flash('success_message')

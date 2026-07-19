@@ -34,7 +34,7 @@
                     <div class="header__top__inner">
                         <div class="header__top__left">
                             <ul>
-                                <li><a href="/contact"><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i> Vị trí cửa hàng</a></li>
+                                <li><a href="/contact"><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>Liên hệ với chung tôi</a></li>
                                 {{#if user}}
                                     <li>
                                         <a href="">
@@ -122,11 +122,11 @@
                         <li class="{{#if (eq activePage 'jewelry')}}active{{/if}}">
                             <a href="/jewelry">Trang sức</a>
                             <ul class="dropdown">
-                                <li><a href="/jewelry?cat=rings">Nhẫn</a></li>
-                                <li><a href="/jewelry?cat=necklaces">Dây chuyền</a></li>
-                                <li><a href="/jewelry?cat=bracelets">Vòng tay</a></li>
-                                <li><a href="/jewelry?cat=earrings">Bông tai</a></li>
-                                <li><a href="/jewelry?cat=watches">Đồng hồ</a></li>
+                                <li><a href="/jewelry?cat=Nhẫn">Nhẫn</a></li>
+                                <li><a href="/jewelry?cat=Dây chuyền">Dây chuyền</a></li>
+                                <li><a href="/jewelry?cat=Vòng tay">Vòng tay</a></li>
+                                <li><a href="/jewelry?cat=Bông tai">Bông tai</a></li>
+                                <li><a href="/jewelry?cat=Đồng hồ">Đồng hồ</a></li>
                             </ul>
                         </li>
                         <li class="{{#if (eq activePage 'collections')}}active{{/if}}">
@@ -140,18 +140,7 @@
                         </li>
                         <li class="{{#if (eq activePage 'about')}}active{{/if}}"><a href="/about">Giới thiệu</a></li>
                         <li class="{{#if (eq activePage 'contact')}}active{{/if}}"><a href="/contact">Liên hệ</a></li>
-                        {{#if isAdmin}}
-                            <li><a href="/admin">Quản trị</a></li>
-                        {{/if}}
-                        {{#if isWarehouse}}
-                            <li><a href="/admin">Quản trị</a></li>
-                        {{/if}}
-                        {{#if isSupplier}}
-                            <li><a href="/admin">Quản trị</a></li>
-                        {{/if}}
-                        {{#if isStoreManager}}
-                            <li><a href="/admin">Quản trị</a></li>
-                        {{/if}}
+
                     </ul>
                 </nav>
             </div>

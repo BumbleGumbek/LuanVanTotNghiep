@@ -18,6 +18,9 @@
                     {{#if selectedFilter}}
                         <input type="hidden" name="filter" value="{{selectedFilter}}">
                     {{/if}}
+                    {{#if selectedPerfFilter}}
+                        <input type="hidden" name="perfFilter" value="{{selectedPerfFilter}}">
+                    {{/if}}
                     {{#if selectedSort}}
                         <input type="hidden" name="sort" value="{{selectedSort}}">
                     {{/if}}
@@ -30,6 +33,11 @@
                 <button type="button" class="btn btn-sm btn-outline-warning mr-2" id="btn-select-low-stock">
                     <i class="fe fe-alert-triangle mr-1"></i> Chọn hàng sắp hết
                 </button>
+                {{#if canCreateRequestForQuotation}}
+                <button type="button" class="btn btn-sm btn-primary" id="btn-create-rfq">
+                    <i class="fe fe-plus mr-1"></i> Tạo yêu cầu báo giá
+                </button>
+                {{/if}}
             </div>
         </div>
 
@@ -44,6 +52,14 @@
                         <label for="filter" class="mr-2 font-weight-bold text-secondary"><i class="fe fe-filter mr-1"></i>Lọc trạng thái:</label>
                         <select name="filter" id="filter" class="form-control custom-select custom-select-sm" onchange="this.form.submit()" style="min-width: 160px;">
                             {{#each filterOptions}}
+                                <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.text}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div class="form-group mr-4">
+                        <label for="perfFilter" class="mr-2 font-weight-bold text-secondary"><i class="fe fe-activity mr-1"></i>Lọc hiệu suất:</label>
+                        <select name="perfFilter" id="perfFilter" class="form-control custom-select custom-select-sm" onchange="this.form.submit()" style="min-width: 180px;">
+                            {{#each perfFilterOptions}}
                                 <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.text}}</option>
                             {{/each}}
                         </select>
@@ -169,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const checkboxes = document.querySelectorAll('.product-checkbox');
     const btnSelectAll = document.getElementById('btn-select-all');
     const btnSelectLowStock = document.getElementById('btn-select-low-stock');
-    const btnCreateImportRequest = document.getElementById('btn-create-import-request');
+    const btnCreateRfq = document.getElementById('btn-create-rfq');
 
     // Header checkbox toggles all
     if (checkAll) {
@@ -200,6 +216,26 @@ document.addEventListener('DOMContentLoaded', function () {
                     cb.checked = true;
                 }
             });
+        });
+    }
+
+    // Create RFQ Button
+    if (btnCreateRfq) {
+        btnCreateRfq.addEventListener('click', function () {
+            const selectedIds = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedIds.push(cb.value);
+                }
+            });
+
+            if (selectedIds.length === 0) {
+                alert('Vui lòng chọn ít nhất một sản phẩm.');
+                return;
+            }
+
+            // Redirect to create RFQ page with query param
+            window.location.href = '/admin/request-for-quotation/create?productIds=' + selectedIds.join(',');
         });
     }
 });
